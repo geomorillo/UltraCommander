@@ -1,0 +1,31 @@
+{
+  "id": "quick-tools",
+  "name": "Herramientas rápidas",
+  "version": "1.0.0",
+  "description": "Copia rutas al portapapeles y abre una terminal o VS Code en la carpeta activa.",
+  "author": "Manuel Jhobanny Morillo Ordoñez",
+  "entry": "addon.js",
+  "buttons": [
+    {
+      "id": "copyPaths",
+      "label": "Copiar rutas",
+      "icon": "CP",
+      "title": "Copiar al portapapeles las rutas seleccionadas o la carpeta actual",
+      "scope": "both"
+    },
+    {
+      "id": "terminal",
+      "label": "Terminal",
+      "icon": ">_",
+      "title": "Abrir cmd.exe en la carpeta activa",
+      "scope": "both"
+    },
+    {
+      "id": "vscode",
+      "label": "VS Code",
+      "icon": "VS",
+      "title": "Abrir la carpeta activa en Visual Studio Code",
+      "scope": "toolbar"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "id": "checksum",
+  "name": "Huellas SHA-256",
+  "version": "1.0.0",
+  "description": "Calcula el SHA-256 de los archivos seleccionados usando el backend del gestor.",
+  "author": "Manuel Jhobanny Morillo Ordoñez",
+  "entry": "addon.js",
+  "buttons": [
+    {
+      "id": "sha256",
+      "label": "SHA-256",
+      "icon": "#",
+      "title": "Calcular SHA-256 de los archivos seleccionados",
+      "scope": "both"
+    }
+  ]
+}

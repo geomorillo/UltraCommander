@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<!--
+  UltraCommander — gestor de archivos de doble panel sobre WebDesktop.
+  Copyright (c) 2026 Manuel Jhobanny Morillo Ordoñez. Licencia MIT.
+-->
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UltraCommander</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234f46e5'/%3E%3Ctext x='32' y='42' font-family='Segoe UI,Arial' font-size='25' font-weight='700' fill='white' text-anchor='middle'%3EUC%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+
+<body>
+  <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-folder-solid" viewBox="0 0 24 24">
+      <path d="M2.8 6.6A2.6 2.6 0 0 1 5.4 4h4.1c.6 0 1.2.24 1.7.68l1.5 1.32h5.9a2.6 2.6 0 0 1 2.6 2.6v9.2a2.4 2.4 0 0 1-2.4 2.4H5.2a2.4 2.4 0 0 1-2.4-2.4z" />
+      <path d="M2.8 9.2h18.4v2.1H2.8z" opacity=".22" />
+    </symbol>
+    <symbol id="i-file" viewBox="0 0 24 24">
+      <path d="M6.5 3.4h7.2l4.8 4.8v12a1.4 1.4 0 0 1-1.4 1.4H6.5a1.4 1.4 0 0 1-1.4-1.4V4.8a1.4 1.4 0 0 1 1.4-1.4z" />
+      <path d="M13.6 3.6v5h4.9" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".45" />
+    </symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" /></symbol>
+    <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5M5.5 11.5L12 5l6.5 6.5" /></symbol>
+    <symbol id="i-drive" viewBox="0 0 24 24">
+      <rect x="3" y="5" width="18" height="6" rx="2" /><rect x="3" y="13" width="18" height="6" rx="2" />
+      <path d="M7 8h.01M7 16h.01" />
+    </symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" /></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20.5 12a8.5 8.5 0 1 1-2.7-6.2M20.5 4v5h-5" /></symbol>
+    <symbol id="i-view" viewBox="0 0 24 24">
+      <path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12z" /><circle cx="12" cy="12" r="3" />
+    </symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9M16.7 3.6a2.2 2.2 0 0 1 3.1 3.1L7 19.5 3 20.5l1-4z" /></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24">
+      <rect x="9" y="9" width="12" height="12" rx="2" /><path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5" />
+    </symbol>
+    <symbol id="i-move" viewBox="0 0 24 24"><path d="M4 12h15M14 7l5 5-5 5" /></symbol>
+    <symbol id="i-folder-plus" viewBox="0 0 24 24">
+      <path d="M3 7.3A2.3 2.3 0 0 1 5.3 5h3.9c.6 0 1.1.22 1.5.6L12.2 7h6.5A2.3 2.3 0 0 1 21 9.3v7.4a2.3 2.3 0 0 1-2.3 2.3H5.3A2.3 2.3 0 0 1 3 16.7z" />
+      <path d="M12 10.8v5M9.5 13.3h5" />
+    </symbol>
+    <symbol id="i-rename" viewBox="0 0 24 24"><path d="M4 7h9M4 12h6M4 17h4M14.5 17.5l5-5 2 2-5 5-3 1z" /></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24">
+      <path d="M3.5 6.5h17M8.5 6.5V4.2a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v2.3M6 6.5l1 13.2a1.4 1.4 0 0 0 1.4 1.3h7.2a1.4 1.4 0 0 0 1.4-1.3l1-13.2M10 10.5v6.5M14 10.5v6.5" />
+    </symbol>
+    <symbol id="i-archive" viewBox="0 0 24 24">
+      <rect x="3" y="4" width="18" height="4.5" rx="1" /><path d="M5 8.5v10.2a1.3 1.3 0 0 0 1.3 1.3h11.4a1.3 1.3 0 0 0 1.3-1.3V8.5M10 12h4" />
+    </symbol>
+    <symbol id="i-unarchive" viewBox="0 0 24 24">
+      <rect x="3" y="4" width="18" height="4.5" rx="1" /><path d="M5 8.5v10.2a1.3 1.3 0 0 0 1.3 1.3h11.4a1.3 1.3 0 0 0 1.3-1.3V8.5M12 17v-5M9.5 14.5L12 12l2.5 2.5" />
+    </symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="M20.5 20.5L16 16" /></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 10.5V17M12 7.2h.01" /></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24">
+      <path d="M14 4h6v6M20 4l-8.5 8.5" /><path d="M19 14.5v4A1.5 1.5 0 0 1 17.5 20h-12A1.5 1.5 0 0 1 4 18.5v-12A1.5 1.5 0 0 1 5.5 5h4" />
+    </symbol>
+    <symbol id="i-puzzle" viewBox="0 0 24 24">
+      <path d="M9.5 4.5a1.9 1.9 0 0 1 3.8 0c0 .7-.4 1.2-.4 1.7h3.4a1 1 0 0 1 1 1v3.1c.5 0 1-.4 1.7-.4a1.9 1.9 0 0 1 0 3.8c-.7 0-1.2-.4-1.7-.4v3.4a1 1 0 0 1-1 1h-3.4c0-.5.4-1 .4-1.7a1.9 1.9 0 0 0-3.8 0c0 .7.4 1.2.4 1.7H6.5a1 1 0 0 1-1-1v-3.4c-.5 0-1 .4-1.7.4a1.9 1.9 0 0 1 0-3.8c.7 0 1.2.4 1.7.4V7.2a1 1 0 0 1 1-1h3.4c0-.5-.4-1-.4-1.7z" />
+    </symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24">
+      <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84a.484.484 0 0 0-.48.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.48-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z" />
+    </symbol>
+  </svg>
+
+  <div id="app">
+    <header class="app-header">
+      <div class="brand" title="UltraCommander 1.0">
+        <div class="logo">UC</div>
+        <div class="brand-text">
+          <h1>UltraCommander</h1>
+          <span>Gestor de archivos · doble panel</span>
+        </div>
+      </div>
+
+      <div class="toolbar-shell" id="toolbar-shell">
+        <button class="toolbar-scroll prev" type="button" data-toolbar-scroll="-1"
+          title="Desplazar acciones a la izquierda" aria-label="Desplazar acciones a la izquierda">
+          <svg class="ic"><use href="#i-arrow-left"></use></svg>
+        </button>
+        <div class="toolbar" id="main-toolbar">
+        <button class="tool" data-action="refresh" title="Actualizar (F2)">
+          <svg class="ic"><use href="#i-refresh"></use></svg><span>Actualizar</span>
+        </button>
+        <button class="tool" data-action="view" title="Ver (F3)">
+          <svg class="ic"><use href="#i-view"></use></svg><span>Ver</span>
+        </button>
+        <button class="tool" data-action="edit" title="Editar texto (F4)">
+          <svg class="ic"><use href="#i-edit"></use></svg><span>Editar</span>
+        </button>
+        <span class="tool-sep"></span>
+        <button class="tool" data-action="copy" title="Copiar al otro panel (F5)">
+          <svg class="ic"><use href="#i-copy"></use></svg><span>Copiar</span>
+        </button>
+        <button class="tool" data-action="move" title="Mover al otro panel (F6)">
+          <svg class="ic"><use href="#i-move"></use></svg><span>Mover</span>
+        </button>
+        <button class="tool" data-action="mkdir" title="Nueva carpeta (F7)">
+          <svg class="ic"><use href="#i-folder-plus"></use></svg><span>Carpeta</span>
+        </button>
+        <button class="tool" data-action="rename" title="Renombrar (Mayús+F6)">
+          <svg class="ic"><use href="#i-rename"></use></svg><span>Renombrar</span>
+        </button>
+        <button class="tool" data-action="delete" title="Eliminar (F8)">
+          <svg class="ic"><use href="#i-trash"></use></svg><span>Eliminar</span>
+        </button>
+        <span class="tool-sep"></span>
+        <button class="tool" data-action="pack" title="Comprimir en ZIP (Alt+F5)">
+          <svg class="ic"><use href="#i-archive"></use></svg><span>ZIP</span>
+        </button>
+        <button class="tool" data-action="unpack" title="Descomprimir ZIP (Alt+F9)">
+          <svg class="ic"><use href="#i-unarchive"></use></svg><span>Extraer</span>
+        </button>
+        <button class="tool" data-action="search" title="Buscar (Alt+F7)">
+          <svg class="ic"><use href="#i-search"></use></svg><span>Buscar</span>
+        </button>
+        <button class="tool" data-action="properties" title="Propiedades (Alt+Enter)">
+          <svg class="ic"><use href="#i-info"></use></svg><span>Propiedades</span>
+        </button>
+        <button class="tool" data-action="explorer" title="Mostrar en el Explorador">
+          <svg class="ic"><use href="#i-external"></use></svg><span>Explorador</span>
+        </button>
+        </div>
+        <button class="toolbar-scroll next" type="button" data-toolbar-scroll="1"
+          title="Desplazar acciones a la derecha" aria-label="Desplazar acciones a la derecha">
+          <svg class="ic"><use href="#i-arrow-right"></use></svg>
+        </button>
+      </div>
+
+      <div class="addon-buttons" id="addon-buttons"></div>
+
+      <div class="header-right">
+        <button class="tool settings-entry" data-action="settings" title="Configuración (Ctrl+,)">
+          <svg class="ic"><use href="#i-gear"></use></svg>
+        </button>
+        <button class="tool addons-entry" data-action="addons" title="Gestionar addons">
+          <svg class="ic"><use href="#i-puzzle"></use></svg><span>Addons</span>
+        </button>
+        <button class="tool" data-action="about" title="Acerca de UltraCommander">
+          <svg class="ic"><use href="#i-info"></use></svg><span>Acerca de</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace" id="workspace">
+      <section class="pane" id="pane-left" data-side="left">
+        <div class="pane-top">
+          <div class="nav-row">
+            <button class="nav-btn" data-nav="back" title="Atrás (Alt+←)">
+              <svg class="ic"><use href="#i-arrow-left"></use></svg>
+            </button>
+            <button class="nav-btn" data-nav="forward" title="Adelante (Alt+→)">
+              <svg class="ic"><use href="#i-arrow-right"></use></svg>
+            </button>
+            <button class="nav-btn" data-nav="up" title="Subir (Retroceso)">
+              <svg class="ic"><use href="#i-arrow-up"></use></svg>
+            </button>
+            <button class="drive-btn" data-drive title="Elegir unidad (Alt+F1)">
+              <svg class="ic"><use href="#i-drive"></use></svg>
+              <span class="drive-name">C:\</span>
+              <svg class="ic chev"><use href="#i-chevron-down"></use></svg>
+            </button>
+            <input class="path-input" spellcheck="false" autocomplete="off" title="Ruta (Enter para ir, Ctrl+L)" />
+            <input class="filter-input" placeholder="Filtro" spellcheck="false" title="Filtro por máscara, p. ej. *.txt;*.cs" />
+          </div>
+        </div>
+        <div class="tab-strip">
+          <div class="tabs"></div>
+          <button class="tab-add" title="Nueva pestaña (Ctrl+T)">+</button>
+        </div>
+        <div class="list-head">
+          <button class="col" data-sort="name">Nombre <span class="sort-mark"></span></button>
+          <button class="col" data-sort="ext">Ext</button>
+          <button class="col" data-sort="size">Tamaño</button>
+          <button class="col" data-sort="date">Fecha</button>
+          <button class="col" data-sort="attr">Atrib</button>
+        </div>
+        <div class="rows" tabindex="0"></div>
+        <div class="pane-status">
+          <span class="stat-items">0 objetos</span>
+          <span class="stat-selected"></span>
+          <span class="stat-space"></span>
+        </div>
+      </section>
+
+      <div class="pane-divider" id="pane-divider" title="Arrastrar para redimensionar"></div>
+
+      <section class="pane" id="pane-right" data-side="right">
+        <div class="pane-top">
+          <div class="nav-row">
+            <button class="nav-btn" data-nav="back" title="Atrás (Alt+←)">
+              <svg class="ic"><use href="#i-arrow-left"></use></svg>
+            </button>
+            <button class="nav-btn" data-nav="forward" title="Adelante (Alt+→)">
+              <svg class="ic"><use href="#i-arrow-right"></use></svg>
+            </button>
+            <button class="nav-btn" data-nav="up" title="Subir (Retroceso)">
+              <svg class="ic"><use href="#i-arrow-up"></use></svg>
+            </button>
+            <button class="drive-btn" data-drive title="Elegir unidad (Alt+F2)">
+              <svg class="ic"><use href="#i-drive"></use></svg>
+              <span class="drive-name">C:\</span>
+              <svg class="ic chev"><use href="#i-chevron-down"></use></svg>
+            </button>
+            <input class="path-input" spellcheck="false" autocomplete="off" title="Ruta (Enter para ir, Ctrl+L)" />
+            <input class="filter-input" placeholder="Filtro" spellcheck="false" title="Filtro por máscara, p. ej. *.txt;*.cs" />
+          </div>
+        </div>
+        <div class="tab-strip">
+          <div class="tabs"></div>
+          <button class="tab-add" title="Nueva pestaña (Ctrl+T)">+</button>
+        </div>
+        <div class="list-head">
+          <button class="col" data-sort="name">Nombre <span class="sort-mark"></span></button>
+          <button class="col" data-sort="ext">Ext</button>
+          <button class="col" data-sort="size">Tamaño</button>
+          <button class="col" data-sort="date">Fecha</button>
+          <button class="col" data-sort="attr">Atrib</button>
+        </div>
+        <div class="rows" tabindex="0"></div>
+        <div class="pane-status">
+          <span class="stat-items">0 objetos</span>
+          <span class="stat-selected"></span>
+          <span class="stat-space"></span>
+        </div>
+      </section>
+    </main>
+
+    <footer class="fnbar">
+      <div class="fnbar-shell" id="fnbar-shell">
+        <button class="fnbar-scroll prev" type="button" data-fnbar-scroll="-1"
+          title="Desplazar funciones a la izquierda" aria-label="Desplazar funciones a la izquierda">
+          <svg class="ic"><use href="#i-arrow-left"></use></svg>
+        </button>
+        <div class="fnbar-keys" id="fnbar-keys">
+        <button data-action="refresh"><kbd>F2</kbd> Actualizar</button>
+        <button data-action="view"><kbd>F3</kbd> Ver</button>
+        <button data-action="edit"><kbd>F4</kbd> Editar</button>
+        <button data-action="copy"><kbd>F5</kbd> Copiar</button>
+        <button data-action="move"><kbd>F6</kbd> Mover</button>
+        <button data-action="mkdir"><kbd>F7</kbd> Nueva carpeta</button>
+        <button data-action="delete"><kbd>F8</kbd> Eliminar</button>
+        <button data-action="pack"><kbd>Alt+F5</kbd> Comprimir</button>
+        <button data-action="search"><kbd>Alt+F7</kbd> Buscar</button>
+        <button data-action="unpack"><kbd>Alt+F9</kbd> Extraer</button>
+        <button data-action="properties"><kbd>Alt+Enter</kbd> Propiedades</button>
+        </div>
+        <button class="fnbar-scroll next" type="button" data-fnbar-scroll="1"
+          title="Desplazar funciones a la derecha" aria-label="Desplazar funciones a la derecha">
+          <svg class="ic"><use href="#i-arrow-right"></use></svg>
+        </button>
+      </div>
+      <div class="copyright" title="UltraCommander 1.0 — Licencia MIT">
+        © 2026 Manuel Jhobanny Morillo Ordoñez · MIT
+      </div>
+    </footer>
+  </div>
+
+  <div id="menu-root"></div>
+  <div id="toast-root"></div>
+  <div id="overlay-root"></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+
+</html>
