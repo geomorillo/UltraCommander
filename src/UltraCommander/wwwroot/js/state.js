@@ -19,6 +19,7 @@ export const settings = {
   restoreSession: true,
   showHidden: true,
   confirmDelete: true,
+  theme: "light",
   favorites: []
 };
 

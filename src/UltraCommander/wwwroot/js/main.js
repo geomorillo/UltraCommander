@@ -22,7 +22,7 @@ import { runAction } from "./actions.js";
 import { anyModalOpen, toast } from "./dialogs.js";
 import { closeMenu, isMenuOpen } from "./menu.js";
 import { loadAddons } from "./addons.js";
-import { loadSettings } from "./settings.js";
+import { applyTheme, loadSettings } from "./settings.js";
 
 const FUNCTION_KEYS = {
   F2: "refresh",
@@ -277,6 +277,7 @@ function switchPane() {
 
 async function boot() {
   loadSettings();
+  applyTheme();
   const saved = loadSavedState();
 
   let specials = {};

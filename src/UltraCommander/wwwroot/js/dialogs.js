@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Manuel Jhobanny Morillo Ordoñez. Licencia MIT.
 
 import { call, onProgress } from "./api.js";
+import { app } from "./state.js";
 import {
   basename,
   dirname,
@@ -908,6 +909,8 @@ export async function about() {
     // Se muestra la información mínima aunque falle el puente.
   }
 
+  const directories = app.addonDirectories || {};
+
   showModal({
     title: "Acerca de UltraCommander",
     widthClass: "",
@@ -925,7 +928,9 @@ export async function about() {
         <dt>Entorno</dt><dd>.NET ${escapeHtml(info.dotnet || "9")} · ${escapeHtml(info.webview || "WebView2")}</dd>
         <dt>Equipo</dt><dd>${escapeHtml(info.user || "")}@${escapeHtml(info.machine || "")}</dd>
       </div>
-      <div class="about-disclaimer">${escapeHtml(info.disclaimer || "UltraCommander es una aplicación independiente de doble panel construida sobre WebDesktop.")}</div>
+      ${directories.builtin
+        ? `<div class="addon-dirs"><span class="addon-dir">Addons: ${escapeHtml(directories.builtin)}</span></div>`
+        : ""}
       <div class="about-license">
         <button class="btn" type="button" id="about-license-button">Ver licencia MIT</button>
         <button class="btn" type="button" id="about-addons-button">Carpeta de addons</button>
@@ -939,7 +944,7 @@ export async function about() {
       });
       entry.bodyEl.querySelector("#about-addons-button").addEventListener("click", async () => {
         try {
-          await call("addons.openFolder", { scope: "user" });
+          await call("addons.openFolder", { scope: "builtin" });
         } catch (error) {
           toast(error.message, "error");
         }

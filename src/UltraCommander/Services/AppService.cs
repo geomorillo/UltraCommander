@@ -26,7 +26,6 @@ public sealed class AppService
             license = AppInfo.License,
             framework = AppInfo.Framework,
             frameworkCopyright = AppInfo.FrameworkCopyright,
-            disclaimer = AppInfo.Disclaimer,
             dotnet = Environment.Version.ToString(),
             webview = _window.GetBrowserVersion(),
             user = Environment.UserName,

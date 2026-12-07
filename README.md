@@ -30,12 +30,13 @@ incluido en `lib/WebDesktop.Core`.
 - **Visor (F3)** para texto (con ajuste de línea), imágenes y volcado hexadecimal de binarios.
 - **Editor (F4)** de texto con guardado UTF-8.
 - **Búsqueda recursiva (Alt+F7)** por máscara con resultados navegables y cancelación.
+- **Abrir con…** en el menú contextual de un archivo: lista los programas asociados del sistema (predeterminado, recomendados y usados) y permite escoger cualquier ejecutable.
 - **Propiedades (Alt+Enter)**, abrir con la aplicación asociada y mostrar en el Explorador.
-- **Configuración (Ctrl+,)** con rutas de inicio por panel, rutas favoritas en el menú de unidades, visibilidad de archivos ocultos y confirmación al eliminar.
+- **Configuración (Ctrl+,)** con tema claro u oscuro, rutas de inicio por panel, rutas favoritas en el menú de unidades, visibilidad de archivos ocultos y confirmación al eliminar.
 - **Barra de acciones adaptable**: flechas para desplazar los botones cuando la ventana no tiene ancho suficiente.
 - **Papelera** mediante `Microsoft.VisualBasic.FileIO` con opción de borrado permanente.
 - **Atajos de teclado** clásicos de doble panel y barra de funciones inferior.
-- **UI moderna**: tema claro Fluent, tarjetas, acento índigo, botones redondeados, tipografía Segoe UI y microanimaciones.
+- **UI moderna**: temas claro y oscuro, tarjetas, acento índigo, botones redondeados, tipografía Segoe UI y microanimaciones.
 
 ## Addons
 

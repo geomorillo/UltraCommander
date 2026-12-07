@@ -39,6 +39,4 @@ public static class AppInfo
     public const string License = "MIT";
     public const string Framework = "WebDesktop";
     public const string FrameworkCopyright = "© 2026 Manuel Jhobanny Morillo Ordoñez (MIT)";
-    public const string Disclaimer =
-        "UltraCommander es una aplicación independiente de doble panel construida sobre WebDesktop.";
 }

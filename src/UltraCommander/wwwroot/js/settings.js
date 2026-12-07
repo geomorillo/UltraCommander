@@ -18,6 +18,7 @@ export function loadSettings() {
     for (const key of ["restoreSession", "showHidden", "confirmDelete"]) {
       if (typeof saved[key] === "boolean") settings[key] = saved[key];
     }
+    if (saved.theme === "light" || saved.theme === "dark") settings.theme = saved.theme;
     if (Array.isArray(saved.favorites)) {
       settings.favorites = saved.favorites.filter((path) => typeof path === "string" && path.trim());
     }
@@ -37,12 +38,18 @@ export function saveSettings() {
       restoreSession: settings.restoreSession,
       showHidden: settings.showHidden,
       confirmDelete: settings.confirmDelete,
+      theme: settings.theme,
       favorites: settings.favorites
     })
   );
 }
 
+export function applyTheme() {
+  document.documentElement.dataset.theme = settings.theme;
+}
+
 function applySettings() {
+  applyTheme();
   for (const pane of Object.values(app.panes)) render(pane);
 }
 
@@ -117,6 +124,13 @@ export function openSettings() {
 
         <div class="settings-section">
           <div class="settings-heading">Vista y comportamiento</div>
+          <div class="field">
+            <label for="set-theme">Tema</label>
+            <select class="input" id="set-theme">
+              <option value="light" ${settings.theme === "light" ? "selected" : ""}>Claro</option>
+              <option value="dark" ${settings.theme === "dark" ? "selected" : ""}>Oscuro</option>
+            </select>
+          </div>
           <label class="check"><input type="checkbox" id="set-hidden" ${settings.showHidden ? "checked" : ""}>
             Mostrar archivos ocultos y del sistema</label>
           <label class="check"><input type="checkbox" id="set-confirm-delete" ${settings.confirmDelete ? "checked" : ""}>
@@ -134,6 +148,7 @@ export function openSettings() {
           settings.restoreSession = dialog.bodyEl.querySelector("#set-restore").checked;
           settings.showHidden = dialog.bodyEl.querySelector("#set-hidden").checked;
           settings.confirmDelete = dialog.bodyEl.querySelector("#set-confirm-delete").checked;
+          settings.theme = dialog.bodyEl.querySelector("#set-theme").value;
           settings.favorites = [...favorites];
           saveSettings();
           applySettings();
