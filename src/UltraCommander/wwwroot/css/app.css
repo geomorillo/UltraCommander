@@ -1859,6 +1859,49 @@ select.input:focus {
   color: var(--muted-2);
 }
 
+.open-with-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 320px;
+  margin-top: 2px;
+  overflow-y: auto;
+}
+
+.open-with-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.open-with-item:hover,
+.open-with-item:focus-visible {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.open-with-name {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.open-with-path {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 10.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .drive-menu {
   width: 330px;
 }

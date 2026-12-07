@@ -102,6 +102,13 @@ public sealed class OpenRequest
     public string Path { get; set; } = "";
 }
 
+public sealed class OpenWithRequest
+{
+    public string Path { get; set; } = "";
+    public string Program { get; set; } = "";
+    public string Args { get; set; } = "";
+}
+
 public sealed class ClipboardRequest
 {
     public string Text { get; set; } = "";

@@ -40,6 +40,7 @@ internal static class Program
             var fs = new FileSystemService();
             var operations = new FileOperationService(progress);
             var appService = new AppService(window);
+            var openWith = new OpenWithService(window);
             var addons = new AddonService();
 
             window.Externo.RegisterHandler("fs.list", json => Task.Run(() => fs.List(json)));
@@ -74,6 +75,9 @@ internal static class Program
             window.Externo.RegisterHandler("app.reveal", json => Task.FromResult(appService.Reveal(json)));
             window.Externo.RegisterHandler("app.clipboard", json => Task.FromResult(appService.Clipboard(json)));
             window.Externo.RegisterHandler("app.run", json => Task.FromResult(appService.Run(json)));
+            window.Externo.RegisterHandler("app.openWithList", json => Task.FromResult(openWith.List(json)));
+            window.Externo.RegisterHandler("app.openWith", json => Task.FromResult(openWith.Open(json)));
+            window.Externo.RegisterHandler("app.pickExecutable", json => Task.FromResult(openWith.Pick(json)));
 
             window.Externo.RegisterHandler("addons.list", json => Task.FromResult(addons.List(json)));
             window.Externo.RegisterHandler("addons.openFolder", json => Task.FromResult(addons.OpenFolder(json)));

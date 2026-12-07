@@ -28,6 +28,7 @@ import {
   deleteDialog,
   editor,
   nativeMessage,
+  openWith,
   packDialog,
   promptDialog,
   properties,
@@ -518,6 +519,11 @@ export function openRowMenu(pane, point) {
     key: "Enter",
     disabled: !entry,
     onClick: () => entry && openItem(pane, entry)
+  });
+  menuItem(menu, {
+    label: "Abrir con…",
+    disabled: !entry || entry.isDirectory,
+    onClick: () => entry && openWith(entry.fullPath)
   });
   menuItem(menu, {
     label: "Ver",

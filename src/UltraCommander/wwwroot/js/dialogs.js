@@ -745,6 +745,88 @@ export function editor(path) {
   });
 }
 
+export async function openWith(target) {
+  const path = typeof target === "string" ? target : target.fullPath;
+
+  const dialog = showModal({
+    title: "Abrir con",
+    subtitle: basename(path),
+    body: `
+      <div class="open-with-list" id="open-with-list">
+        <div class="hint">Buscando programas asociados…</div>
+      </div>`,
+    footerLeft: `<button class="btn" type="button" id="open-with-pick">Elegir un ejecutable…</button>`,
+    actions: [{ label: "Cancelar", onClick: (close) => close() }]
+  });
+
+  const list = dialog.modal.querySelector("#open-with-list");
+  const pick = dialog.modal.querySelector("#open-with-pick");
+
+  const launch = async (program, args = "") => {
+    try {
+      await call("app.openWith", { path, program, args });
+      dialog.close();
+    } catch (error) {
+      toast(error.message, "error");
+    }
+  };
+
+  const renderApps = (apps) => {
+    if (!apps.length) {
+      const empty = document.createElement("div");
+      empty.className = "hint";
+      empty.textContent =
+        "No hay programas asociados a este tipo de archivo. Elige un ejecutable para abrirlo.";
+      list.replaceChildren(empty);
+      return;
+    }
+
+    const items = apps.map((app) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "open-with-item";
+      button.title = app.exe;
+
+      const name = document.createElement("span");
+      name.className = "open-with-name";
+      name.textContent = app.name || basename(app.exe);
+
+      const exe = document.createElement("span");
+      exe.className = "open-with-path";
+      exe.textContent = app.exe;
+
+      button.append(name, exe);
+      button.addEventListener("click", () => launch(app.exe, app.args || ""));
+      return button;
+    });
+
+    list.replaceChildren(...items);
+  };
+
+  pick.addEventListener("click", async () => {
+    pick.disabled = true;
+    try {
+      const picked = await call("app.pickExecutable", {});
+      if (!picked.canceled && picked.path) await launch(picked.path);
+    } catch (error) {
+      toast(error.message, "error");
+    } finally {
+      pick.disabled = false;
+    }
+  });
+
+  try {
+    const result = await call("app.openWithList", { path });
+    if (dialog.bodyEl.isConnected) renderApps(Array.isArray(result.apps) ? result.apps : []);
+  } catch (error) {
+    if (!dialog.bodyEl.isConnected) return;
+    const failure = document.createElement("div");
+    failure.className = "hint";
+    failure.textContent = error.message;
+    list.replaceChildren(failure);
+  }
+}
+
 export async function properties(target) {
   const path = typeof target === "string" ? target : target.fullPath;
 
