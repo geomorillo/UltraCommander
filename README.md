@@ -5,6 +5,10 @@ Construido sobre [WebDesktop](https://github.com/geomorillo/webdesktop), el fram
 
 ![Estado](https://img.shields.io/badge/estado-1.0-blue) ![.NET](https://img.shields.io/badge/.NET-9.0-purple) ![Licencia](https://img.shields.io/badge/licencia-MIT-green)
 
+![UltraCommander con el tema oscuro](docs/ultracommander.png)
+
+*Doble panel con pestañas, filtros por máscara, vista de columnas y barra de acciones adaptable.*
+
 ---
 
 ## Copyright
