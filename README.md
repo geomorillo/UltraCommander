@@ -27,6 +27,7 @@ incluido en `lib/WebDesktop.Core`.
 - **Listado de archivos** con nombre, extensión, tamaño, fecha y atributos; ordenación por columna y elementos ocultos resaltados.
 - **Selección múltiple**: clic, Ctrl+clic, Shift+clic, Insert, Espacio, Ctrl+A.
 - **Arrastrar y soltar** entre paneles o sobre una carpeta: misma unidad mueve, otra unidad copia; Ctrl fuerza copia y Mayús fuerza movimiento.
+- **Arrastrar y soltar hacia otras ventanas**: arrastra los archivos desde un panel y suéltalos en el Explorador, en un editor o en cualquier otra aplicación, con copiar o mover según el destino.
 - **Operaciones reales** sobre el sistema de archivos:
   - Copiar (F5) y mover (F6) con progreso, cancelación y detección de conflictos.
   - Nueva carpeta (F7), renombrar (Mayús+F6) y eliminar a la Papelera de reciclaje (F8).

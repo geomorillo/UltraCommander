@@ -42,6 +42,7 @@ internal static class Program
             var appService = new AppService(window);
             var openWith = new OpenWithService(window);
             var addons = new AddonService();
+            var dragDrop = new DragDropService(window);
 
             window.Externo.RegisterHandler("fs.list", json => Task.Run(() => fs.List(json)));
             window.Externo.RegisterHandler("fs.drives", json => Task.Run(() => fs.Drives(json)));
@@ -81,6 +82,8 @@ internal static class Program
 
             window.Externo.RegisterHandler("addons.list", json => Task.FromResult(addons.List(json)));
             window.Externo.RegisterHandler("addons.openFolder", json => Task.FromResult(addons.OpenFolder(json)));
+            // Debe ejecutarse en el hilo de la interfaz: OLE toma el ratón de la ventana.
+            window.Externo.RegisterHandler("dnd.dragOut", json => Task.FromResult(dragDrop.Start(json)));
 
             var webRoot = Path.Combine(AppContext.BaseDirectory, "wwwroot");
             if (!Directory.Exists(webRoot))

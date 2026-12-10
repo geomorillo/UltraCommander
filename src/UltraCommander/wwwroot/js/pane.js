@@ -160,36 +160,78 @@ function endDragSession() {
   clearDropHighlight();
 }
 
-function wireDrag(pane) {
-  pane.rowsEl.addEventListener("dragstart", (event) => {
-    const row = event.target.closest(".row");
-    if (!row || row.classList.contains("up")) {
-      event.preventDefault();
+const DRAG_THRESHOLD = 5;
+
+let dragStart = null;
+let nativeDragActive = false;
+let suppressClickUntil = 0;
+
+/*
+ * El arrastre lo ejecuta Windows (OLE) con los archivos reales, igual que el Explorador:
+ * así el destino puede ser el propio UltraCommander o cualquier otra aplicación.
+ */
+function beginNativeDrag(session) {
+  const { pane, entries } = session;
+  nativeDragActive = true;
+  suppressClickUntil = performance.now() + 400;
+  dragSession = { entries };
+
+  const tab = currentTab(pane);
+  for (const element of tab._rows) {
+    if (tab.selection.has(element.dataset.key)) element.classList.add("dragging");
+  }
+
+  call("dnd.dragOut", { paths: entries.map((entry) => entry.fullPath) })
+    .catch((error) => toast(error.message, "error"))
+    .finally(() => {
+      nativeDragActive = false;
+      endDragSession();
+    });
+}
+
+function wireGlobalDrag() {
+  if (wireGlobalDrag.done) return;
+  wireGlobalDrag.done = true;
+
+  document.addEventListener("mousemove", (event) => {
+    if (!dragStart || nativeDragActive || (event.buttons & 1) === 0) return;
+    if (
+      Math.abs(event.clientX - dragStart.x) < DRAG_THRESHOLD &&
+      Math.abs(event.clientY - dragStart.y) < DRAG_THRESHOLD
+    ) {
       return;
     }
+
+    const session = dragStart;
+    dragStart = null;
+    if (session.entries.length) beginNativeDrag(session);
+  });
+
+  document.addEventListener("mouseup", () => {
+    dragStart = null;
+  });
+}
+
+function wireDrag(pane) {
+  wireGlobalDrag();
+
+  pane.rowsEl.addEventListener("mousedown", (event) => {
+    if (event.button !== 0) return;
+    const row = event.target.closest(".row");
+    if (!row || row.classList.contains("up")) return;
 
     const tab = currentTab(pane);
     if (!tab.selection.has(row.dataset.key)) {
       selectIndex(pane, Number(row.dataset.index), "single");
     }
 
-    const entries = selectedEntries(pane);
-    if (!entries.length) {
-      event.preventDefault();
-      return;
-    }
-
-    dragSession = { entries };
-    event.dataTransfer.effectAllowed = "copyMove";
-    event.dataTransfer.setData("application/x-ultracommander-paths", entries.map((entry) => entry.fullPath).join("\n"));
-    event.dataTransfer.setData("text/plain", entries.map((entry) => entry.fullPath).join("\r\n"));
-
-    for (const element of tab._rows) {
-      if (tab.selection.has(element.dataset.key)) element.classList.add("dragging");
-    }
+    dragStart = {
+      pane,
+      x: event.clientX,
+      y: event.clientY,
+      entries: selectedEntries(pane)
+    };
   });
-
-  pane.rowsEl.addEventListener("dragend", endDragSession);
 
   pane.rowsEl.addEventListener("dragover", (event) => {
     if (!dragSession) return;
@@ -242,6 +284,7 @@ function wirePane(pane) {
 
   pane.rowsEl.addEventListener("click", (event) => {
     setActive(pane.side);
+    if (performance.now() < suppressClickUntil) return;
     const row = event.target.closest(".row");
     if (!row) return;
     const mode = event.ctrlKey || event.metaKey ? "toggle" : event.shiftKey ? "range" : "single";
@@ -790,7 +833,6 @@ export function render(pane) {
     row.className = "row";
     row.dataset.index = String(index);
     row.dataset.key = keyOf(item);
-    row.draggable = !item.isUp;
 
     if (item.isUp) row.classList.add("up");
     if (!item.isUp && item.hidden) row.classList.add("hidden-file");
