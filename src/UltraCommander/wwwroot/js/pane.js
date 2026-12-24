@@ -13,7 +13,7 @@ import {
 } from "./format.js";
 import { app, setActive, settings } from "./state.js";
 import { openMenu, closeMenu, menuLabel } from "./menu.js";
-import { toast } from "./dialogs.js";
+import { anyModalOpen, toast } from "./dialogs.js";
 import { dragTransfer, openBackgroundMenu, openRowMenu } from "./actions.js";
 
 const STORAGE_KEY = "uc.state";
@@ -323,6 +323,7 @@ function wirePane(pane) {
   });
 
   pane.rowsEl.addEventListener("keydown", (event) => {
+    if (anyModalOpen()) return;
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     if (handleKey(pane, event, { typeAhead: true })) {
       event.preventDefault();

@@ -62,6 +62,7 @@ export function showModal(options = {}) {
 
   const modal = document.createElement("div");
   modal.className = `modal ${widthClass}`.trim();
+  modal.tabIndex = -1;
 
   if (title || subtitle) {
     const header = document.createElement("div");
@@ -103,19 +104,64 @@ export function showModal(options = {}) {
 
   const buttons = {};
   const entry = { backdrop, modal, bodyEl, footer, buttons, close: null, closed: null };
+  const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   let resolved = false;
   let resolveClosed;
   const closed = new Promise((resolve) => {
     resolveClosed = resolve;
   });
 
+  const FOCUSABLE =
+    'button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])';
+
+  function focusableItems() {
+    return Array.from(modal.querySelectorAll(FOCUSABLE)).filter(
+      (element) => element.getClientRects().length > 0
+    );
+  }
+
+  function focusInitial() {
+    if (resolved) return;
+    const field = modal.querySelector(
+      "input:not([type=checkbox]):not([type=radio]), textarea, select"
+    );
+    const primary = modal.querySelector("button.btn-primary:not([disabled])");
+    const footerButton = footer.querySelector("button:not([disabled])");
+    const target = field || primary || footerButton || focusableItems()[0] || modal;
+    target.focus({ preventScroll: true });
+    if (target.tagName === "INPUT" && typeof target.select === "function") {
+      try {
+        target.select();
+      } catch {
+        // El input puede no soportar selección (type=number, etc.).
+      }
+    }
+  }
+
+  function moveFocus(step) {
+    const items = focusableItems();
+    if (!items.length) return;
+    const current = items.indexOf(document.activeElement);
+    const next =
+      current < 0
+        ? step > 0
+          ? 0
+          : items.length - 1
+        : (current + step + items.length) % items.length;
+    items[next].focus({ preventScroll: true });
+  }
+
   function close(result = null) {
     if (resolved) return;
     resolved = true;
     document.removeEventListener("keydown", handleKey, true);
+    document.removeEventListener("focusin", handleFocusIn, true);
     const index = modalStack.indexOf(entry);
     if (index >= 0) modalStack.splice(index, 1);
     backdrop.remove();
+    if (previousFocus && previousFocus.isConnected && previousFocus !== document.body) {
+      previousFocus.focus({ preventScroll: true });
+    }
     try {
       onClose?.(result);
     } finally {
@@ -155,37 +201,65 @@ export function showModal(options = {}) {
   modalStack.push(entry);
 
   function handleKey(event) {
+    if (modalStack[modalStack.length - 1] !== entry) return;
+
     if (event.key === "Escape" && closable) {
       event.preventDefault();
       event.stopPropagation();
       close(null);
+      return;
     }
+
+    if (event.key === "Tab") {
+      event.preventDefault();
+      event.stopPropagation();
+      moveFocus(event.shiftKey ? -1 : 1);
+      return;
+    }
+
+    const isArrow =
+      event.key === "ArrowDown" ||
+      event.key === "ArrowRight" ||
+      event.key === "ArrowUp" ||
+      event.key === "ArrowLeft";
+    if (!isArrow || event.altKey || event.ctrlKey || event.metaKey) return;
+
+    const target = event.target;
+    if (
+      target instanceof HTMLElement &&
+      target.matches(
+        'input:not([type=checkbox]):not([type=radio]), textarea, select, [contenteditable="true"]'
+      )
+    ) {
+      return;
+    }
+
+    event.preventDefault();
+    event.stopPropagation();
+    if (!(target instanceof Node) || !modal.contains(target)) {
+      focusInitial();
+      return;
+    }
+    const step = event.key === "ArrowDown" || event.key === "ArrowRight" ? 1 : -1;
+    moveFocus(step);
+  }
+
+  function handleFocusIn(event) {
+    if (modalStack[modalStack.length - 1] !== entry) return;
+    const target = event.target;
+    if (target instanceof Node && modal.contains(target)) return;
+    const items = focusableItems();
+    (items[0] || modal).focus({ preventScroll: true });
   }
 
   document.addEventListener("keydown", handleKey, true);
+  document.addEventListener("focusin", handleFocusIn, true);
   backdrop.addEventListener("mousedown", (event) => {
     if (event.target === backdrop && closable) close(null);
   });
 
-  setTimeout(() => {
-    if (!resolved) {
-      const focusable = modal.querySelector(
-        "input:not([type=checkbox]):not([type=radio]), textarea, select, button.btn-primary"
-      );
-      if (focusable) {
-        focusable.focus();
-        if (typeof focusable.select === "function" && focusable.tagName === "INPUT") {
-          try {
-            focusable.select();
-          } catch {
-            // El input puede no soportar selección (type=number, etc.).
-          }
-        }
-      }
-    }
-  }, 25);
-
   onOpen?.(entry);
+  focusInitial();
   return entry;
 }
 
