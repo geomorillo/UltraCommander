@@ -268,5 +268,9 @@
   "addon.quickTools.pathsCopied": "{count} path(s) copied to the clipboard.",
   "addon.quickTools.openingVscode": "Opening VS Code…",
   "app.documentTitle": "UltraCommander — dual-pane file manager on WebDesktop.",
-  "app.windowTitle": "UltraCommander 1.0 — Dual-pane file manager"
+  "app.windowTitle": "UltraCommander 1.0 — Dual-pane file manager",
+  "pane.item": "item",
+  "pane.items": "items",
+  "pane.selectedShort": "sel.",
+  "pane.freeOf": "free of"
 }

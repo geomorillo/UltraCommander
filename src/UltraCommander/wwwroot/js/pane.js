@@ -690,12 +690,12 @@ function updateStatus(pane) {
     0
   );
 
-  pane.statusItems.textContent = pluralize(visible.length, "objeto", "objetos");
+  pane.statusItems.textContent = `${visible.length} ${visible.length === 1 ? t("pane.item") : t("pane.items")}`;
   pane.statusSelected.textContent = selected.length
-    ? `${selected.length} sel. · ${formatBytes(selectedBytes)}`
+    ? `${selected.length} ${t("pane.selectedShort")} · ${formatBytes(selectedBytes)}`
     : "";
   pane.statusSpace.textContent = tab.space
-    ? `${formatBytes(tab.space.free)} libres de ${formatBytes(tab.space.total)}`
+    ? `${formatBytes(tab.space.free)} ${t("pane.freeOf")} ${formatBytes(tab.space.total)}`
     : "";
 }
 
@@ -1122,7 +1122,7 @@ export async function openDriveMenu(pane) {
       const sub = document.createElement("div");
       sub.className = "drive-sub";
       sub.textContent = drive.isReady
-        ? `${formatBytes(drive.freeSpace)} libres de ${formatBytes(drive.totalSize)}${drive.format ? ` · ${drive.format}` : ""}`
+        ? `${formatBytes(drive.freeSpace)} ${t("pane.freeOf")} ${formatBytes(drive.totalSize)}${drive.format ? ` · ${drive.format}` : ""}`
         : t("pane.notAvailable");
 
       info.append(title, sub);
