@@ -1,30 +1,30 @@
 {
   "id": "quick-tools",
-  "name": "Herramientas rápidas",
+  "name": "addon.quickTools.name",
   "version": "1.0.0",
-  "description": "Copia rutas al portapapeles y abre una terminal o VS Code en la carpeta activa.",
+  "description": "addon.quickTools.description",
   "author": "Manuel Jhobanny Morillo Ordoñez",
   "entry": "addon.js",
   "buttons": [
     {
       "id": "copyPaths",
-      "label": "Copiar rutas",
+      "label": "addon.quickTools.copyPaths",
       "icon": "CP",
-      "title": "Copiar al portapapeles las rutas seleccionadas o la carpeta actual",
+      "title": "addon.quickTools.copyPathsTitle",
       "scope": "both"
     },
     {
       "id": "terminal",
-      "label": "Terminal",
+      "label": "addon.quickTools.terminal",
       "icon": ">_",
-      "title": "Abrir cmd.exe en la carpeta activa",
+      "title": "addon.quickTools.terminalTitle",
       "scope": "both"
     },
     {
       "id": "vscode",
-      "label": "VS Code",
+      "label": "addon.quickTools.vscode",
       "icon": "VS",
-      "title": "Abrir la carpeta activa en Visual Studio Code",
+      "title": "addon.quickTools.vscodeTitle",
       "scope": "toolbar"
     }
   ]

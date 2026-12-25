@@ -256,5 +256,16 @@
   "addon.blankFile.label": "New file",
   "addon.blankFile.title": "Create an empty text file in the active folder",
   "addon.blankFile.promptTitle": "New file",
-  "addon.blankFile.promptLabel": "File name:"
+  "addon.blankFile.promptLabel": "File name:",
+  "addon.quickTools.name": "Quick tools",
+  "addon.quickTools.description": "Copy paths to the clipboard and open a terminal or VS Code in the active folder.",
+  "addon.quickTools.copyPaths": "Copy paths",
+  "addon.quickTools.copyPathsTitle": "Copy selected paths or the current folder to the clipboard",
+  "addon.quickTools.terminal": "Terminal",
+  "addon.quickTools.terminalTitle": "Open cmd.exe in the active folder",
+  "addon.quickTools.vscode": "VS Code",
+  "addon.quickTools.vscodeTitle": "Open the active folder in Visual Studio Code",
+  "addon.quickTools.pathsCopied": "{count} path(s) copied to the clipboard.",
+  "addon.quickTools.openingVscode": "Opening VS Code…",
+  "app.documentTitle": "UltraCommander — dual-pane file manager on WebDesktop."
 }

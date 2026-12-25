@@ -9,7 +9,7 @@ export function activate(api) {
         : [ctx.pane.path];
 
       await api.call("app.clipboard", { text: paths.join("\r\n") });
-      api.toast(`${paths.length} ruta(s) copiada(s) al portapapeles.`);
+      api.toast(api.t("addon.quickTools.pathsCopied", { count: paths.length }));
     },
 
     async terminal(ctx) {
@@ -22,7 +22,7 @@ export function activate(api) {
 
     async vscode(ctx) {
       await api.call("app.run", { program: "code", args: [ctx.pane.path] });
-      api.toast("Abriendo VS Code…");
+      api.toast(api.t("addon.quickTools.openingVscode"));
     }
   };
 }

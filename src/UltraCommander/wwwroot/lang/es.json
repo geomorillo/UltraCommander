@@ -256,5 +256,16 @@
   "addon.blankFile.label": "Nuevo archivo",
   "addon.blankFile.title": "Crear un archivo de texto vacío en la carpeta activa",
   "addon.blankFile.promptTitle": "Nuevo archivo",
-  "addon.blankFile.promptLabel": "Nombre del archivo:"
+  "addon.blankFile.promptLabel": "Nombre del archivo:",
+  "addon.quickTools.name": "Herramientas rápidas",
+  "addon.quickTools.description": "Copia rutas al portapapeles y abre una terminal o VS Code en la carpeta activa.",
+  "addon.quickTools.copyPaths": "Copiar rutas",
+  "addon.quickTools.copyPathsTitle": "Copiar al portapapeles las rutas seleccionadas o la carpeta actual",
+  "addon.quickTools.terminal": "Terminal",
+  "addon.quickTools.terminalTitle": "Abrir cmd.exe en la carpeta activa",
+  "addon.quickTools.vscode": "VS Code",
+  "addon.quickTools.vscodeTitle": "Abrir la carpeta activa en Visual Studio Code",
+  "addon.quickTools.pathsCopied": "{count} ruta(s) copiada(s) al portapapeles.",
+  "addon.quickTools.openingVscode": "Abriendo VS Code…",
+  "app.documentTitle": "UltraCommander — gestor de archivos de doble panel sobre WebDesktop."
 }

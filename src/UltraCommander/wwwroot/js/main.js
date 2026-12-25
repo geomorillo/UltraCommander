@@ -286,6 +286,7 @@ async function boot() {
   applyTheme();
   await loadLanguage(settings.language);
   applyI18n();
+  document.title = t("app.documentTitle");
   const saved = loadSavedState();
 
   let specials = {};
