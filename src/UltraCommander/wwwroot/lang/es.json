@@ -245,5 +245,16 @@
   "dialog.viewMitLicense": "Ver licencia MIT",
   "dialog.addonsFolder": "Carpeta de addons",
   "action.copyItemsToOtherPanel": "Copiar {count} elementos al otro panel",
-  "action.moveItemsToOtherPanel": "Mover {count} elementos al otro panel"
+  "action.moveItemsToOtherPanel": "Mover {count} elementos al otro panel",
+  "action.copy": "Copiar",
+  "action.move": "Mover",
+  "addon.notImplemented": "El addon «{addon}» no implementa la acción «{action}».",
+  "addon.userDirectory": "Usuario",
+  "addon.includedDirectory": "Incluidos",
+  "addon.blankFile.name": "Nuevo archivo",
+  "addon.blankFile.description": "Crea un archivo de texto vacío en la carpeta activa y lo abre en el editor.",
+  "addon.blankFile.label": "Nuevo archivo",
+  "addon.blankFile.title": "Crear un archivo de texto vacío en la carpeta activa",
+  "addon.blankFile.promptTitle": "Nuevo archivo",
+  "addon.blankFile.promptLabel": "Nombre del archivo:"
 }

@@ -1,16 +1,16 @@
 {
   "id": "blank-file",
-  "name": "Nuevo archivo",
+  "name": "addon.blankFile.name",
   "version": "1.0.0",
-  "description": "Crea un archivo de texto vacío en la carpeta activa y lo abre en el editor.",
+  "description": "addon.blankFile.description",
   "author": "Manuel Jhobanny Morillo Ordoñez",
   "entry": "addon.js",
   "buttons": [
     {
       "id": "newFile",
-      "label": "Nuevo archivo",
+      "label": "addon.blankFile.label",
       "icon": "+",
-      "title": "Crear un archivo de texto vacío en la carpeta activa",
+      "title": "addon.blankFile.title",
       "scope": "both"
     }
   ]

@@ -60,6 +60,7 @@ function paneContext() {
 function createAddonApi(addon) {
   return {
     version: app.addonApiVersion,
+    t,
     call,
     toast: (message, kind = "info") => toast(message, kind),
     prompt: (title, label, value = "") =>
@@ -127,14 +128,14 @@ function renderAddonButtons() {
       const element = document.createElement("button");
       element.type = "button";
       element.className = "tool addon-tool";
-      element.title = button.title || `${addon.name} · ${button.label}`;
+      element.title = t(button.title || "") || `${t(addon.name)} · ${t(button.label)}`;
 
       const icon = document.createElement("span");
       icon.className = "addon-icon";
       icon.textContent = button.icon || "◆";
 
       const label = document.createElement("span");
-      label.textContent = button.label;
+      label.textContent = t(button.label);
 
       element.append(icon, label);
       element.addEventListener("click", () => invokeAddonButton(addon, button.id));
@@ -153,7 +154,7 @@ export async function invokeAddonButton(addonOrId, buttonId) {
 
   const handler = addon.handlers?.[buttonId];
   if (typeof handler !== "function") {
-    toast(`El addon «${addon.name}» no implementa la acción «${buttonId}».`, "error");
+    toast(`${t("addon.notImplemented", { addon: t(addon.name), action: buttonId })}`, "error");
     return;
   }
 
@@ -161,7 +162,7 @@ export async function invokeAddonButton(addonOrId, buttonId) {
     await handler(paneContext());
     await refresh(activePane());
   } catch (error) {
-    toast(`${addon.name}: ${error.message}`, "error", 5200);
+    toast(`${t(addon.name)}: ${error.message}`, "error", 5200);
   }
 }
 
@@ -171,7 +172,7 @@ function addonCardHtml(addon) {
   const buttons = (addon.buttons || [])
     .map(
       (button) => `<button class="btn" type="button" data-addon-run="${escapeHtml(addon.id)}"
-        data-button="${escapeHtml(button.id)}" ${broken ? "disabled" : ""}>${escapeHtml(button.icon || "◆")} ${escapeHtml(button.label)}</button>`
+        data-button="${escapeHtml(button.id)}" ${broken ? "disabled" : ""}>${escapeHtml(button.icon || "◆")} ${escapeHtml(t(button.label))}</button>`
     )
     .join("");
 
@@ -180,11 +181,11 @@ function addonCardHtml(addon) {
   return `
     <div class="addon-card">
       <div class="addon-head">
-        <span class="addon-name">${escapeHtml(addon.name)}</span>
+        <span class="addon-name">${escapeHtml(t(addon.name))}</span>
         <span class="addon-version">v${escapeHtml(addon.version || "1.0")}</span>
         <span class="addon-badge ${addon.source === "builtin" ? "builtin" : ""}">${addon.source === "builtin" ? t("addon.included") : t("addon.user")}</span>
       </div>
-      ${addon.description ? `<div class="addon-desc">${escapeHtml(addon.description)}</div>` : ""}
+      ${addon.description ? `<div class="addon-desc">${escapeHtml(t(addon.description))}</div>` : ""}
       <div class="addon-meta">${escapeHtml(addon.author || t("addon.unknownAuthor"))} · ${escapeHtml(addon.directory || "")}</div>
       ${problem ? `<div class="addon-error">${escapeHtml(problem)}</div>` : ""}
       <div class="addon-actions">
@@ -208,8 +209,8 @@ export function openAddonManager() {
     body: `
       <p class="dialog-message">${t("addon.descriptionText")}</p>
       <div class="addon-dirs">
-        ${directories.user ? `<span class="addon-dir">Usuario: ${escapeHtml(directories.user)}</span>` : ""}
-        ${directories.builtin ? `<span class="addon-dir">Incluidos: ${escapeHtml(directories.builtin)}</span>` : ""}
+        ${directories.user ? `<span class="addon-dir">${t("addon.userDirectory")}: ${escapeHtml(directories.user)}</span>` : ""}
+        ${directories.builtin ? `<span class="addon-dir">${t("addon.includedDirectory")}: ${escapeHtml(directories.builtin)}</span>` : ""}
       </div>
       <div class="addon-list">${cards}</div>`,
     actions: [

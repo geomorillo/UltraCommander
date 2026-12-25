@@ -4,7 +4,7 @@
 export function activate(api) {
   return {
     async newFile(ctx) {
-      const name = await api.prompt("Nuevo archivo", "Nombre del archivo:", "nuevo.txt");
+      const name = await api.prompt(api.t("addon.blankFile.promptTitle"), api.t("addon.blankFile.promptLabel"), "nuevo.txt");
       if (!name) return;
 
       const result = await api.call("fs.createFile", {

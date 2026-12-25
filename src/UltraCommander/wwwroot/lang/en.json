@@ -245,5 +245,16 @@
   "dialog.viewMitLicense": "View MIT license",
   "dialog.addonsFolder": "Addons folder",
   "action.copyItemsToOtherPanel": "Copy {count} items to other panel",
-  "action.moveItemsToOtherPanel": "Move {count} items to other panel"
+  "action.moveItemsToOtherPanel": "Move {count} items to other panel",
+  "action.copy": "Copy",
+  "action.move": "Move",
+  "addon.notImplemented": "The addon «{addon}» does not implement the action «{action}».",
+  "addon.userDirectory": "User",
+  "addon.includedDirectory": "Included",
+  "addon.blankFile.name": "New file",
+  "addon.blankFile.description": "Creates an empty text file in the active folder and opens it in the editor.",
+  "addon.blankFile.label": "New file",
+  "addon.blankFile.title": "Create an empty text file in the active folder",
+  "addon.blankFile.promptTitle": "New file",
+  "addon.blankFile.promptLabel": "File name:"
 }
