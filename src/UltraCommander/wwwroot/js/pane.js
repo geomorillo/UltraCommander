@@ -14,6 +14,7 @@ import {
 import { app, setActive, settings } from "./state.js";
 import { openMenu, closeMenu, menuLabel } from "./menu.js";
 import { anyModalOpen, toast } from "./dialogs.js";
+import { t } from "./i18n.js";
 import { dragTransfer, openBackgroundMenu, openRowMenu } from "./actions.js";
 
 const STORAGE_KEY = "uc.state";
@@ -262,7 +263,7 @@ function wireDrag(pane) {
     endDragSession();
 
     if (!mode) {
-      toast("Suelta los elementos sobre una carpeta válida.", "info");
+      toast(t("pane.dropOnValidFolder"), "info");
       return;
     }
 
@@ -473,7 +474,7 @@ export async function navigate(pane, path, { push = true, focusName = null, sele
   const tab = currentTab(pane);
   const target = String(path || "").trim();
   if (!target) {
-    if (!silent) toast("La ruta está vacía.", "error");
+    if (!silent) toast(t("pane.emptyPath"), "error");
     return false;
   }
 
@@ -861,7 +862,7 @@ export function render(pane) {
 
     const size = document.createElement("div");
     size.className = "cell-size";
-    size.textContent = item.isUp ? "" : item.isDirectory ? "<DIR>" : formatBytes(item.size);
+    size.textContent = item.isUp ? "" : item.isDirectory ? t("pane.dir") : formatBytes(item.size);
 
     const date = document.createElement("div");
     date.className = "cell-date";
@@ -896,15 +897,15 @@ function createEmptyState(pane) {
   icon.append(use);
 
   const title = document.createElement("strong");
-  title.textContent = "Carpeta vacía";
+  title.textContent = t("pane.emptyFolder");
 
   const hint = document.createElement("span");
-  hint.textContent = "Usa F7 para crear una carpeta o cambia de ruta en la barra superior.";
+  hint.textContent = t("pane.emptyHint");
 
   const button = document.createElement("button");
   button.type = "button";
   button.className = "btn";
-  button.textContent = "Actualizar";
+  button.textContent = t("action.refresh");
   button.addEventListener("click", () => refresh(pane));
 
   wrap.append(icon, title, hint, button);
@@ -944,7 +945,7 @@ export function renderTabs(pane) {
     close.type = "button";
     close.className = "tab-close";
     close.dataset.close = "1";
-    close.title = "Cerrar pestaña";
+    close.title = t("pane.closeTab");
     close.textContent = "×";
 
     element.append(label, close);
@@ -986,7 +987,7 @@ export function addTab(pane) {
 
 export async function closeTab(pane, index) {
   if (pane.tabs.length <= 1) {
-    toast("No se puede cerrar la última pestaña.", "info");
+    toast(t("pane.cannotCloseLastTab"), "info");
     return;
   }
 
@@ -1019,13 +1020,13 @@ export async function openDriveMenu(pane) {
     menu.innerHTML = "";
 
     const quick = [
-      ["Inicio", specials.home],
-      ["Escritorio", specials.desktop],
-      ["Documentos", specials.documents],
-      ["Descargas", specials.downloads],
-      ["Imágenes", specials.pictures],
-      ["Música", specials.music],
-      ["Vídeos", specials.videos]
+      [t("pane.home"), specials.home],
+      [t("pane.desktop"), specials.desktop],
+      [t("pane.documents"), specials.documents],
+      [t("pane.downloads"), specials.downloads],
+      [t("pane.pictures"), specials.pictures],
+      [t("pane.music"), specials.music],
+      [t("pane.videos"), specials.videos]
     ].filter(([, path]) => Boolean(path));
 
     if (quick.length) {
@@ -1062,7 +1063,7 @@ export async function openDriveMenu(pane) {
 
     const favorites = Array.isArray(settings.favorites) ? settings.favorites : [];
     if (favorites.length) {
-      menuLabel(menu, "Favoritos");
+      menuLabel(menu, t("pane.favorites"));
 
       for (const path of favorites) {
         const row = document.createElement("button");
@@ -1097,7 +1098,7 @@ export async function openDriveMenu(pane) {
       }
     }
 
-    menuLabel(menu, "Unidades");
+    menuLabel(menu, t("pane.drives"));
 
     for (const drive of drives.drives || []) {
       const row = document.createElement("button");
@@ -1122,7 +1123,7 @@ export async function openDriveMenu(pane) {
       sub.className = "drive-sub";
       sub.textContent = drive.isReady
         ? `${formatBytes(drive.freeSpace)} libres de ${formatBytes(drive.totalSize)}${drive.format ? ` · ${drive.format}` : ""}`
-        : "No disponible";
+        : t("pane.notAvailable");
 
       info.append(title, sub);
       row.append(icon, info);

@@ -20,6 +20,7 @@ export const settings = {
   showHidden: true,
   confirmDelete: true,
   theme: "light",
+  language: "es",
   favorites: []
 };
 

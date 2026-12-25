@@ -4,6 +4,7 @@
 import { call } from "./api.js";
 import { basename, dirname, joinPath, pluralize } from "./format.js";
 import { activePane, app, otherPane, settings } from "./state.js";
+import { t } from "./i18n.js";
 import { openMenu, menuItem, menuSeparator } from "./menu.js";
 import {
   addTab,
@@ -132,11 +133,11 @@ async function viewSelection() {
   const pane = activePane();
   const entry = focusedEntry(pane) || selectedEntries(pane)[0];
   if (!entry) {
-    toast("Selecciona un archivo para verlo.", "info");
+    toast(t("action.selectFileToView"), "info");
     return;
   }
   if (entry.isDirectory) {
-    toast("Las carpetas no se pueden previsualizar. Ábrelas con Enter.", "info");
+    toast(t("action.foldersNotPreview"), "info");
     return;
   }
   await viewer(entry.fullPath);
@@ -146,11 +147,11 @@ async function editSelection() {
   const pane = activePane();
   const entry = focusedEntry(pane) || selectedEntries(pane)[0];
   if (!entry) {
-    toast("Selecciona un archivo de texto para editarlo.", "info");
+    toast(t("action.selectTextFile"), "info");
     return;
   }
   if (entry.isDirectory) {
-    toast("Selecciona un archivo, no una carpeta.", "info");
+    toast(t("action.selectFileNotFolder"), "info");
     return;
   }
   await editor(entry.fullPath);
@@ -189,11 +190,11 @@ async function transfer(mode) {
   const targetPath = currentTab(destinationPane).path;
 
   if (!entries.length) {
-    toast("Selecciona al menos un elemento.", "info");
+    toast(t("action.selectAtLeastOne"), "info");
     return;
   }
   if (!targetPath) {
-    toast("El panel de destino no tiene una carpeta válida.", "error");
+    toast(t("action.invalidTargetPanel"), "error");
     return;
   }
 
@@ -201,7 +202,7 @@ async function transfer(mode) {
     (entry) => entry.isDirectory && isInside(targetPath, entry.fullPath)
   );
   if (block) {
-    toast("La carpeta de destino está dentro de un elemento que se va a mover.", "error");
+    toast(t("action.destinationInsideMoved"), "error");
     return;
   }
 
@@ -209,7 +210,7 @@ async function transfer(mode) {
   if (!answer) return;
 
   if (entries.every((entry) => isSameDir(dirname(entry.fullPath), answer.target))) {
-    toast("La carpeta de origen y la de destino son la misma.", "error");
+    toast(t("action.sameFolders"), "error");
     return;
   }
 
@@ -219,7 +220,7 @@ async function transfer(mode) {
   if (conflicts.length && !overwrite) {
     const response = await nativeMessage(
       `${conflicts.length} de ${entries.length} elemento(s) ya existen en:\n${answer.target}\n\n¿Sobrescribir los existentes?`,
-      mode === "move" ? "Confirmar movimiento" : "Confirmar copia",
+      mode === "move" ? t("action.confirmMove") : t("action.confirmCopy"),
       "YesNo",
       "Warning"
     );
@@ -234,13 +235,13 @@ async function transfer(mode) {
   });
 
   await refreshBoth();
-  reportResult(result, mode === "move" ? "Movido" : "Copiado");
+  reportResult(result, mode === "move" ? t("action.moved") : t("action.copied"));
 }
 
 export async function dragTransfer({ entries, targetPath, mode }) {
   const target = String(targetPath || "").trim();
   if (!target) {
-    toast("El destino no es una carpeta válida.", "error");
+    toast(t("action.invalidDestination"), "error");
     return;
   }
 
@@ -248,7 +249,7 @@ export async function dragTransfer({ entries, targetPath, mode }) {
     (entry) => !isSameDir(dirname(entry.fullPath), target)
   );
   if (!pending.length) {
-    toast("Los elementos ya están en esa carpeta.", "info");
+    toast(t("action.alreadyInFolder"), "info");
     return;
   }
 
@@ -258,8 +259,8 @@ export async function dragTransfer({ entries, targetPath, mode }) {
   if (block) {
     toast(
       mode === "move"
-        ? "No se puede mover una carpeta dentro de sí misma."
-        : "No se puede copiar una carpeta dentro de sí misma.",
+        ? t("action.cannotMoveIntoItself")
+        : t("action.cannotCopyIntoItself"),
       "error"
     );
     return;
@@ -270,7 +271,7 @@ export async function dragTransfer({ entries, targetPath, mode }) {
   if (conflicts.length) {
     const response = await nativeMessage(
       `${conflicts.length} de ${pending.length} elemento(s) ya existen en:\n${target}\n\n¿Sobrescribir los existentes?`,
-      mode === "move" ? "Confirmar movimiento" : "Confirmar copia",
+      mode === "move" ? t("action.confirmMove") : t("action.confirmCopy"),
       "YesNo",
       "Warning"
     );
@@ -285,7 +286,7 @@ export async function dragTransfer({ entries, targetPath, mode }) {
   });
 
   await refreshBoth();
-  reportResult(result, mode === "move" ? "Movido" : "Copiado");
+  reportResult(result, mode === "move" ? t("action.moved") : t("action.copied"));
 }
 
 /* ------------------------------------------------------------------ Carpetas y renombrado */
@@ -294,15 +295,15 @@ async function createFolder() {
   const pane = activePane();
   const tab = currentTab(pane);
   if (!tab.path) {
-    toast("Abre una carpeta primero.", "info");
+    toast(t("action.openFolderFirst"), "info");
     return;
   }
 
   const name = await promptDialog({
-    title: "Nueva carpeta",
-    label: "Nombre de la carpeta",
-    value: "Nueva carpeta",
-    confirmLabel: "Crear"
+    title: t("action.newFolder"),
+    label: t("action.folderName"),
+    value: t("action.newFolder"),
+    confirmLabel: t("action.create")
   });
   if (!name) return;
 
@@ -315,16 +316,16 @@ async function renameEntry() {
   const pane = activePane();
   const entries = targets(pane);
   if (entries.length !== 1) {
-    toast("Selecciona un único elemento para renombrar.", "info");
+    toast(t("action.selectSingleToRename"), "info");
     return;
   }
 
   const entry = entries[0];
   const name = await promptDialog({
-    title: "Renombrar",
+    title: t("action.rename"),
     label: `Nuevo nombre para «${entry.name}»`,
     value: entry.name,
-    confirmLabel: "Renombrar"
+    confirmLabel: t("action.rename")
   });
 
   if (!name || name === entry.name) return;
@@ -338,7 +339,7 @@ async function removeEntries() {
   const pane = activePane();
   const entries = targets(pane);
   if (!entries.length) {
-    toast("Selecciona al menos un elemento.", "info");
+    toast(t("action.selectAtLeastOne"), "info");
     return;
   }
 
@@ -355,7 +356,7 @@ async function removeEntries() {
   });
 
   await refreshBoth();
-  reportResult(result, "Eliminado");
+  reportResult(result, t("action.deleted"));
 }
 
 /* ------------------------------------------------------------------ ZIP */
@@ -373,7 +374,7 @@ async function packEntries() {
   const pane = activePane();
   const entries = targets(pane);
   if (!entries.length) {
-    toast("Selecciona al menos un elemento.", "info");
+    toast(t("action.selectAtLeastOne"), "info");
     return;
   }
 
@@ -382,17 +383,17 @@ async function packEntries() {
     ? single.isDirectory
       ? single.name
       : single.name.replace(/\.[^.]+$/, "")
-    : basename(currentTab(pane).path) || "archivo";
+    : basename(currentTab(pane).path) || t("action.defaultFileName");
 
   const defaultTarget = currentTab(otherPane()).path || currentTab(pane).path;
-  const answer = await packDialog(joinPath(defaultTarget, `${baseName || "archivo"}.zip`));
+  const answer = await packDialog(joinPath(defaultTarget, `${baseName || t("action.defaultFileName")}.zip`));
   if (!answer) return;
 
   let overwrite = Boolean(answer.overwrite);
   if (!overwrite && (await fileExists(answer.zipPath))) {
     const response = await nativeMessage(
       `El archivo ZIP ya existe:\n${answer.zipPath}\n\n¿Sobrescribirlo?`,
-      "Confirmar compresión",
+      t("action.confirmCompression"),
       "YesNo",
       "Warning"
     );
@@ -407,7 +408,7 @@ async function packEntries() {
   });
 
   await refreshBoth();
-  reportResult(result, "Comprimido");
+  reportResult(result, t("action.compressed"));
 }
 
 async function unpackEntry() {
@@ -415,11 +416,11 @@ async function unpackEntry() {
   const entry = focusedEntry(pane) || selectedEntries(pane).find((candidate) => !candidate.isDirectory);
 
   if (!entry) {
-    toast("Selecciona un archivo ZIP.", "info");
+    toast(t("action.selectZip"), "info");
     return;
   }
   if (entry.isDirectory || !/\.zip$/i.test(entry.fullPath)) {
-    toast("Solo se admiten archivos ZIP.", "info");
+    toast(t("action.onlyZipAllowed"), "info");
     return;
   }
 
@@ -434,7 +435,7 @@ async function unpackEntry() {
   });
 
   await refreshBoth();
-  reportResult(result, "Extraído");
+  reportResult(result, t("action.extracted"));
 }
 
 /* ------------------------------------------------------------------ Búsqueda y propiedades */
@@ -474,7 +475,7 @@ async function copyPath(text) {
   if (!text) return;
   try {
     await call("app.clipboard", { text });
-    toast("Ruta copiada al portapapeles.", "success");
+    toast(t("action.pathCopied"), "success");
   } catch (error) {
     toast(error.message, "error");
   }
@@ -482,7 +483,7 @@ async function copyPath(text) {
 
 function reportResult(result, fallback) {
   if (result.canceled) {
-    toast("Operación cancelada.", "info");
+    toast(t("action.operationCancelled"), "info");
     return;
   }
 
@@ -491,10 +492,10 @@ function reportResult(result, fallback) {
   const skipped = Array.isArray(result.skipped) ? result.skipped : [];
 
   if (errors.length) {
-    toast(`${message} · ${pluralize(errors.length, "error", "errores")}`, "error", 5200);
+    toast(`${message} · ${pluralize(errors.length, "error", "errors")}`, "error", 5200);
     console.warn("UltraCommander:", errors);
   } else if (skipped.length) {
-    toast(`${message} · ${pluralize(skipped.length, "omitido", "omitidos")}`, "info", 4200);
+    toast(`${message} · ${pluralize(skipped.length, "skipped", "skipped")}`, "info", 4200);
   } else {
     toast(message, "success");
   }
@@ -549,12 +550,12 @@ export async function externalDropDone(result) {
   clearExternalDropHover();
 
   if (!result || result.ok === false) {
-    toast(result?.error || "No se pudo copiar el elemento.", "error");
+    toast(result?.error || t("action.couldNotCopy"), "error");
     return;
   }
 
   await refreshBoth();
-  reportResult(result, "Copiado");
+  reportResult(result, t("action.copied"));
 }
 
 /* ------------------------------------------------------------------ Menús contextuales */
@@ -572,24 +573,24 @@ export function openRowMenu(pane, point) {
       : [currentTab(pane).path];
 
   menuItem(menu, {
-    label: "Abrir",
+    label: t("action.open"),
     key: "Enter",
     disabled: !entry,
     onClick: () => entry && openItem(pane, entry)
   });
   menuItem(menu, {
-    label: "Abrir con…",
+    label: t("action.openWith"),
     disabled: !entry || entry.isDirectory,
     onClick: () => entry && openWith(entry.fullPath)
   });
   menuItem(menu, {
-    label: "Ver",
+    label: t("action.view"),
     key: "F3",
     disabled: !entry || entry.isDirectory,
     onClick: () => runAction("view")
   });
   menuItem(menu, {
-    label: "Editar",
+    label: t("action.edit"),
     key: "F4",
     disabled: !entry || entry.isDirectory,
     onClick: () => runAction("edit")
@@ -598,25 +599,25 @@ export function openRowMenu(pane, point) {
   menuSeparator(menu);
 
   menuItem(menu, {
-    label: count > 1 ? `Copiar ${count} elementos al otro panel` : "Copiar al otro panel",
+    label: count > 1 ? t("action.copyItemsToOtherPanel", { count }) : t("action.copyToOtherPanel"),
     key: "F5",
     disabled: count === 0,
     onClick: () => runAction("copy")
   });
   menuItem(menu, {
-    label: count > 1 ? `Mover ${count} elementos al otro panel` : "Mover al otro panel",
+    label: count > 1 ? t("action.moveItemsToOtherPanel", { count }) : t("action.moveToOtherPanel"),
     key: "F6",
     disabled: count === 0,
     onClick: () => runAction("move")
   });
   menuItem(menu, {
-    label: "Renombrar",
-    key: "Mayús+F6",
+    label: t("action.rename"),
+    key: t("shortcut.shiftF6"),
     disabled: count !== 1,
     onClick: () => runAction("rename")
   });
   menuItem(menu, {
-    label: "Eliminar",
+    label: t("action.delete"),
     key: "F8",
     danger: true,
     disabled: count === 0,
@@ -626,13 +627,13 @@ export function openRowMenu(pane, point) {
   menuSeparator(menu);
 
   menuItem(menu, {
-    label: "Comprimir en ZIP",
+    label: t("action.compressZip"),
     key: "Alt+F5",
     disabled: count === 0,
     onClick: () => runAction("pack")
   });
   menuItem(menu, {
-    label: "Extraer ZIP",
+    label: t("action.extractZip"),
     key: "Alt+F9",
     disabled: !isZip,
     onClick: () => runAction("unpack")
@@ -641,16 +642,16 @@ export function openRowMenu(pane, point) {
   menuSeparator(menu);
 
   menuItem(menu, {
-    label: "Propiedades",
+    label: t("action.properties"),
     key: "Alt+Enter",
     onClick: () => runAction("properties")
   });
   menuItem(menu, {
-    label: paths.length > 1 ? "Copiar rutas" : "Copiar ruta",
+    label: paths.length > 1 ? t("action.copyPaths") : t("action.copyPath"),
     onClick: () => copyPath(paths.join("\r\n"))
   });
   menuItem(menu, {
-    label: "Mostrar en el Explorador",
+    label: t("action.showInExplorer"),
     onClick: () => revealSelection()
   });
 }
@@ -660,17 +661,17 @@ export function openBackgroundMenu(pane, point) {
   const tab = currentTab(pane);
 
   menuItem(menu, {
-    label: "Actualizar",
+    label: t("action.refresh"),
     key: "F2",
     onClick: () => runAction("refresh")
   });
   menuItem(menu, {
-    label: "Nueva carpeta",
+    label: t("action.newFolder"),
     key: "F7",
     onClick: () => runAction("mkdir")
   });
   menuItem(menu, {
-    label: "Nueva pestaña",
+    label: t("action.newTab"),
     key: "Ctrl+T",
     onClick: () => addTab(pane)
   });
@@ -678,11 +679,11 @@ export function openBackgroundMenu(pane, point) {
   menuSeparator(menu);
 
   menuItem(menu, {
-    label: "Copiar ruta de la carpeta",
+    label: t("action.copyFolderPath"),
     onClick: () => copyPath(tab.path)
   });
   menuItem(menu, {
-    label: "Abrir en el Explorador",
+    label: t("action.openInExplorer"),
     onClick: () => {
       call("app.reveal", { path: tab.path }).catch((error) => toast(error.message, "error"));
     }
@@ -691,7 +692,7 @@ export function openBackgroundMenu(pane, point) {
   menuSeparator(menu);
 
   menuItem(menu, {
-    label: "Propiedades de la carpeta",
+    label: t("action.folderProperties"),
     onClick: () => properties(tab.path)
   });
 }

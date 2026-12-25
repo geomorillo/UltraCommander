@@ -12,6 +12,7 @@ import {
   joinPath,
   pluralize
 } from "./format.js";
+import { t } from "./i18n.js";
 
 const overlayRoot = document.getElementById("overlay-root");
 const toastRoot = document.getElementById("toast-root");
@@ -295,8 +296,8 @@ export async function nativeMessage(text, caption = "UltraCommander", buttons = 
 export function confirmAction({
   title,
   message,
-  confirmLabel = "Aceptar",
-  cancelLabel = "Cancelar",
+  confirmLabel = t("dialog.accept"),
+  cancelLabel = t("dialog.cancel"),
   danger = false
 }) {
   const dialog = showModal({
@@ -311,7 +312,7 @@ export function confirmAction({
   return dialog.closed.then((value) => value === true);
 }
 
-export function promptDialog({ title, label, value = "", placeholder = "", confirmLabel = "Aceptar" }) {
+export function promptDialog({ title, label, value = "", placeholder = "", confirmLabel = t("dialog.accept") }) {
   return new Promise((resolve) => {
     let result = null;
 
@@ -322,7 +323,7 @@ export function promptDialog({ title, label, value = "", placeholder = "", confi
           value="${escapeHtml(value)}" placeholder="${escapeHtml(placeholder)}"></div>`,
       actions: [
         {
-          label: "Cancelar",
+          label: t("dialog.cancel"),
           onClick: (close) => {
             result = null;
             close();
@@ -336,7 +337,7 @@ export function promptDialog({ title, label, value = "", placeholder = "", confi
             const input = dialog.bodyEl.querySelector("#prompt-input");
             const typed = input.value.trim();
             if (!typed) {
-              toast("El nombre no puede estar vacío.", "error");
+              toast(t("dialog.nameEmpty"), "error");
               input.focus();
               return;
             }
@@ -362,7 +363,7 @@ export function promptDialog({ title, label, value = "", placeholder = "", confi
 export function copyMoveDialog({ mode, defaultTarget, entries }) {
   return new Promise((resolve) => {
     let result = null;
-    const title = mode === "move" ? "Mover elementos" : "Copiar elementos";
+    const title = mode === "move" ? t("dialog.moveItems") : t("dialog.copyItems");
     const verb = mode === "move" ? "mover" : "copiar";
     const preview = entries
       .slice(0, 5)
@@ -371,20 +372,20 @@ export function copyMoveDialog({ mode, defaultTarget, entries }) {
 
     const dialog = showModal({
       title,
-      subtitle: `${pluralize(entries.length, "elemento", "elementos")} a ${verb}`,
+      subtitle: `${entries.length} ${entries.length === 1 ? t("dialog.item") : t("dialog.items")} a ${verb}`,
       body: `
         <div class="field">
-          <label>Carpeta de destino</label>
+          <label>${t("dialog.destinationFolder")}</label>
           <div class="row-inline">
             <input class="input" id="op-target" spellcheck="false" autocomplete="off" value="${escapeHtml(defaultTarget)}">
             <button class="btn" type="button" id="op-browse">Elegir…</button>
           </div>
         </div>
-        <label class="check"><input type="checkbox" id="op-overwrite"> Sobrescribir si ya existe</label>
-        <div class="hint">${escapeHtml(preview)}${entries.length > 5 ? ` y ${entries.length - 5} más` : ""}</div>`,
+        <label class="check"><input type="checkbox" id="op-overwrite"> ${t("dialog.overwriteIfExists")}</label>
+        <div class="hint">${escapeHtml(preview)}${entries.length > 5 ? ` ${t("dialog.andMore", { count: entries.length - 5 })}` : ""}</div>`,
       actions: [
         {
-          label: "Cancelar",
+          label: t("dialog.cancel"),
           onClick: (close) => {
             result = null;
             close();
@@ -392,12 +393,12 @@ export function copyMoveDialog({ mode, defaultTarget, entries }) {
         },
         {
           id: "accept",
-          label: mode === "move" ? "Mover" : "Copiar",
+          label: mode === "move" ? t("dialog.move") : t("dialog.copy"),
           kind: "primary",
           onClick: (close) => {
             const target = dialog.bodyEl.querySelector("#op-target").value.trim();
             if (!target) {
-              toast("Indica una carpeta de destino.", "error");
+              toast(t("dialog.enterDestination"), "error");
               return;
             }
             result = {
@@ -437,28 +438,28 @@ export function deleteDialog(entries) {
       .slice(0, 6)
       .map((entry) => `<div>${escapeHtml(entry.name)}</div>`)
       .join("");
-    const more = entries.length > 6 ? `<div>… y ${entries.length - 6} más</div>` : "";
+    const more = entries.length > 6 ? `<div>… ${t("dialog.andMore", { count: entries.length - 6 })}</div>` : "";
 
     showModal({
-      title: "Eliminar elementos",
-      subtitle: pluralize(entries.length, "elemento", "elementos"),
+      title: t("dialog.deleteItems"),
+      subtitle: `${entries.length} ${entries.length === 1 ? t("dialog.item") : t("dialog.items")}`,
       body: `
-        <p class="dialog-message">Los elementos se enviarán a la Papelera de reciclaje.</p>
+        <p class="dialog-message">${t("dialog.itemsToRecycleBin")}</p>
         <div class="list-plain">${items}${more}</div>
         <label class="check" style="margin-top:12px">
           <input type="checkbox" id="del-perm">
-          Eliminar permanentemente (esta acción no se puede deshacer)
+          ${t("dialog.deletePermanently")}
         </label>`,
       actions: [
         {
-          label: "Cancelar",
+          label: t("dialog.cancel"),
           onClick: (close) => {
             result = null;
             close();
           }
         },
         {
-          label: "Eliminar",
+          label: t("dialog.delete"),
           kind: "danger",
           onClick: (close) => {
             result = { recycle: !document.getElementById("del-perm").checked };
@@ -476,20 +477,20 @@ export function packDialog(defaultZip) {
     let result = null;
 
     const dialog = showModal({
-      title: "Comprimir en ZIP",
-      subtitle: "Se incluirán los elementos seleccionados o el elemento activo.",
+      title: t("dialog.compressZip"),
+      subtitle: t("dialog.includeSelected"),
       body: `
         <div class="field">
-          <label>Archivo ZIP de destino</label>
+          <label>${t("dialog.destinationZip")}</label>
           <div class="row-inline">
             <input class="input" id="zip-path" spellcheck="false" value="${escapeHtml(defaultZip)}">
             <button class="btn" type="button" id="zip-browse">Elegir…</button>
           </div>
         </div>
-        <label class="check"><input type="checkbox" id="zip-overwrite"> Sobrescribir si ya existe</label>`,
+        <label class="check"><input type="checkbox" id="zip-overwrite"> ${t("dialog.overwriteIfExists")}</label>`,
       actions: [
         {
-          label: "Cancelar",
+          label: t("dialog.cancel"),
           onClick: (close) => {
             result = null;
             close();
@@ -497,12 +498,12 @@ export function packDialog(defaultZip) {
         },
         {
           id: "accept",
-          label: "Comprimir",
+          label: t("dialog.compress"),
           kind: "primary",
           onClick: (close) => {
             const zipPath = dialog.bodyEl.querySelector("#zip-path").value.trim();
             if (!zipPath) {
-              toast("Indica un nombre para el ZIP.", "error");
+              toast(t("dialog.enterZipName"), "error");
               return;
             }
             result = {
@@ -542,20 +543,20 @@ export function unpackDialog(zipPath, defaultTarget) {
     let result = null;
 
     const dialog = showModal({
-      title: "Descomprimir ZIP",
+      title: t("dialog.extractZip"),
       subtitle: basename(zipPath),
       body: `
         <div class="field">
-          <label>Carpeta de destino</label>
+          <label>${t("dialog.destinationFolder")}</label>
           <div class="row-inline">
             <input class="input" id="unpack-target" spellcheck="false" value="${escapeHtml(defaultTarget)}">
             <button class="btn" type="button" id="unpack-browse">Elegir…</button>
           </div>
         </div>
-        <label class="check"><input type="checkbox" id="unpack-overwrite"> Sobrescribir archivos existentes</label>`,
+        <label class="check"><input type="checkbox" id="unpack-overwrite"> ${t("dialog.overwriteExistingFiles")}</label>`,
       actions: [
         {
-          label: "Cancelar",
+          label: t("dialog.cancel"),
           onClick: (close) => {
             result = null;
             close();
@@ -563,12 +564,12 @@ export function unpackDialog(zipPath, defaultTarget) {
         },
         {
           id: "accept",
-          label: "Extraer",
+          label: t("dialog.extract"),
           kind: "primary",
           onClick: (close) => {
             const target = dialog.bodyEl.querySelector("#unpack-target").value.trim();
             if (!target) {
-              toast("Indica una carpeta de destino.", "error");
+              toast(t("dialog.enterDestination"), "error");
               return;
             }
             result = {
@@ -606,24 +607,24 @@ export function viewer(path) {
     let wrap = false;
 
     const dialog = showModal({
-      title: basename(path) || "Visor",
+      title: basename(path) || t("dialog.viewer"),
       subtitle: path,
       widthClass: "xwide",
       closable: true,
       body: `
         <div class="viewer-shell">
           <div class="viewer-toolbar">
-            <span class="chip" id="viewer-info">Cargando…</span>
+            <span class="chip" id="viewer-info">${t("dialog.loading")}</span>
             <span class="spacer"></span>
-            <button class="btn btn-ghost" id="viewer-copy" type="button">Copiar texto</button>
-            <button class="btn btn-ghost" id="viewer-wrap" type="button">Ajustar líneas</button>
-            <button class="btn" id="viewer-open" type="button">Abrir con app</button>
+            <button class="btn btn-ghost" id="viewer-copy" type="button">${t("dialog.copyText")}</button>
+            <button class="btn btn-ghost" id="viewer-wrap" type="button">${t("dialog.wrapLines")}</button>
+            <button class="btn" id="viewer-open" type="button">${t("dialog.openWithApp")}</button>
           </div>
           <div class="viewer-content" id="viewer-content">
             <div class="viewer-error">Cargando vista previa…</div>
           </div>
         </div>`,
-      actions: [{ label: "Cerrar", onClick: (close) => close() }],
+      actions: [{ label: t("dialog.close"), onClick: (close) => close() }],
       onOpen: (entry) => {
         const content = entry.bodyEl.querySelector("#viewer-content");
         const info = entry.bodyEl.querySelector("#viewer-info");
@@ -638,14 +639,14 @@ export function viewer(path) {
         wrapButton.addEventListener("click", () => {
           wrap = !wrap;
           content.classList.toggle("wrap", wrap);
-          wrapButton.textContent = wrap ? "No ajustar" : "Ajustar líneas";
+          wrapButton.textContent = wrap ? t("dialog.noWrap") : t("dialog.wrapLines");
         });
 
         copyButton.addEventListener("click", async () => {
           if (!textContent) return;
           try {
             await call("app.clipboard", { text: textContent });
-            toast("Contenido copiado al portapapeles.", "success");
+            toast(t("dialog.contentCopied"), "success");
           } catch (error) {
             toast(error.message, "error");
           }
@@ -682,16 +683,16 @@ export function viewer(path) {
             wrapButton.disabled = false;
             copyButton.disabled = false;
 
-            const kindLabel = result.kind === "text" ? "Texto" : "Binario";
+            const kindLabel = result.kind === "text" ? t("dialog.text") : t("dialog.binary");
             const parts = [kindLabel, formatBytes(result.size)];
             if (result.encoding) parts.push(result.encoding);
-            if (result.truncated) parts.push("vista parcial");
+            if (result.truncated) parts.push(t("dialog.partialView"));
             info.textContent = parts.join(" · ");
           })
           .catch((error) => {
             if (!document.body.contains(content)) return;
             content.innerHTML = `<div class="viewer-error">${escapeHtml(error.message)}</div>`;
-            info.textContent = "Error";
+            info.textContent = t("dialog.error");
           });
       },
       onClose: () => resolve()
@@ -709,18 +710,18 @@ export function showText(title, text, { subtitle = "", copyable = true } = {}) {
         <div class="viewer-toolbar">
           <span class="chip">Texto</span>
           <span class="spacer"></span>
-          ${copyable ? '<button class="btn btn-ghost" id="text-copy" type="button">Copiar</button>' : ""}
+          ${copyable ? `<button class="btn btn-ghost" id="text-copy" type="button">${t("dialog.copy")}</button>` : ""}
         </div>
         <div class="viewer-content"><pre id="show-text-content"></pre></div>
       </div>`,
-    actions: [{ label: "Cerrar", onClick: (close) => close() }],
+    actions: [{ label: t("dialog.close"), onClick: (close) => close() }],
     onOpen: (entry) => {
       entry.bodyEl.querySelector("#show-text-content").textContent = text || "";
       const copyButton = entry.bodyEl.querySelector("#text-copy");
       copyButton?.addEventListener("click", async () => {
         try {
           await call("app.clipboard", { text: text || "" });
-          toast("Texto copiado.", "success");
+          toast(t("dialog.textCopied"), "success");
         } catch (error) {
           toast(error.message, "error");
         }
@@ -755,7 +756,7 @@ export function editor(path) {
         const result = await call("fs.saveText", { path, content: textarea.value });
         original = textarea.value;
         updateDirtyState();
-        toast(result.message || "Archivo guardado.", "success");
+        toast(result.message || t("dialog.fileSaved"), "success");
       } catch (error) {
         toast(error.message, "error");
       } finally {
@@ -772,20 +773,20 @@ export function editor(path) {
     };
 
     dialog = showModal({
-      title: `Editar · ${basename(path)}`,
+      title: `${t("dialog.editTitle")} · ${basename(path)}`,
       subtitle: path,
       widthClass: "wide",
       body: `<textarea class="editor-area" id="editor-text" spellcheck="false"></textarea>
-        <div class="hint">Ctrl+S guarda el archivo. Se escribe en UTF-8.</div>`,
+        <div class="hint">${t("dialog.editorHint")}</div>`,
       actions: [
         {
-          label: "Cerrar",
+          label: t("dialog.close"),
           onClick: async (close) => {
             if (isDirty()) {
               const discard = await confirmAction({
-                title: "Cambios sin guardar",
-                message: "El archivo tiene cambios sin guardar. ¿Cerrar el editor de todos modos?",
-                confirmLabel: "Cerrar sin guardar",
+                title: t("dialog.unsavedChanges"),
+                message: t("dialog.unsavedCloseConfirm"),
+                confirmLabel: t("dialog.closeWithoutSaving"),
                 danger: true
               });
               if (!discard) return;
@@ -795,7 +796,7 @@ export function editor(path) {
         },
         {
           id: "save",
-          label: "Guardar",
+          label: t("dialog.save"),
           kind: "primary",
           manageDisabled: true,
           onClick: () => save()
@@ -824,14 +825,14 @@ export async function openWith(target) {
   const path = typeof target === "string" ? target : target.fullPath;
 
   const dialog = showModal({
-    title: "Abrir con",
+    title: t("dialog.openWith"),
     subtitle: basename(path),
     body: `
       <div class="open-with-list" id="open-with-list">
-        <div class="hint">Buscando programas asociados…</div>
+        <div class="hint">${t("dialog.searchingPrograms")}</div>
       </div>`,
     footerLeft: `<button class="btn" type="button" id="open-with-pick">Elegir un ejecutable…</button>`,
-    actions: [{ label: "Cancelar", onClick: (close) => close() }]
+    actions: [{ label: t("dialog.cancel"), onClick: (close) => close() }]
   });
 
   const list = dialog.modal.querySelector("#open-with-list");
@@ -851,7 +852,7 @@ export async function openWith(target) {
       const empty = document.createElement("div");
       empty.className = "hint";
       empty.textContent =
-        "No hay programas asociados a este tipo de archivo. Elige un ejecutable para abrirlo.";
+        t("dialog.noAssociatedPrograms");
       list.replaceChildren(empty);
       return;
     }
@@ -908,55 +909,55 @@ export async function properties(target) {
   try {
     const result = await call("fs.properties", { path });
     const item = result.item;
-    const type = item.isDirectory ? "Carpeta" : "Archivo";
+    const type = item.isDirectory ? t("dialog.folder") : t("dialog.file");
     const space = item.space;
 
     const rows = [
-      ["Tipo", type],
-      ["Tamaño", item.isDirectory ? "—" : formatBytes(item.size)],
-      ["Creado", formatDate(item.created)],
-      ["Modificado", formatDate(item.modified)],
-      ["Accedido", formatDate(item.accessed)],
-      ["Atributos", item.attributes || "—"]
+      [t("dialog.type"), type],
+      [t("dialog.size"), item.isDirectory ? "—" : formatBytes(item.size)],
+      [t("dialog.created"), formatDate(item.created)],
+      [t("dialog.modified"), formatDate(item.modified)],
+      [t("dialog.accessed"), formatDate(item.accessed)],
+      [t("dialog.attributes"), item.attributes || "—"]
     ];
 
     if (item.isDirectory) {
-      rows.push(["Contenido", `${item.childFiles} archivo(s), ${item.childDirs} carpeta(s)`]);
+      rows.push([t("dialog.content"), `${item.childFiles} archivo(s), ${item.childDirs} carpeta(s)`]);
     }
 
     if (space) {
       rows.push([
-        "Unidad",
+        t("dialog.drive"),
         `${space.drive} ${space.label} · ${formatBytes(space.free)} libres de ${formatBytes(space.total)}`
       ]);
     }
 
     const dialog = showModal({
       title: item.name || basename(path),
-      subtitle: "Propiedades",
+      subtitle: t("dialog.properties"),
       body: `
         <dl class="props">
-          <dt>Nombre</dt><dd>${escapeHtml(item.name || basename(path))}</dd>
-          <dt>Ruta completa</dt><dd class="mono">${escapeHtml(path)}</dd>
+          <dt>${t("dialog.name")}</dt><dd>${escapeHtml(item.name || basename(path))}</dd>
+          <dt>${t("dialog.fullPath")}</dt><dd class="mono">${escapeHtml(path)}</dd>
           ${rows
             .map(([label, value]) => `<dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd>`)
             .join("")}
-          <dt>Atributos</dt><dd>${[item.readOnly ? "Solo lectura" : null, item.hidden ? "Oculto" : null, item.system ? "Sistema" : null, item.archive ? "Archivo" : null, item.reparse ? "Enlace" : null].filter(Boolean).join(", ") || "—"}</dd>
+          <dt>${t("dialog.attributes")}</dt><dd>${[item.readOnly ? t("dialog.readOnly") : null, item.hidden ? t("dialog.hidden") : null, item.system ? t("dialog.system") : null, item.archive ? t("dialog.file") : null, item.reparse ? t("dialog.link") : null].filter(Boolean).join(", ") || "—"}</dd>
         </dl>`,
       actions: [
         {
-          label: "Copiar ruta",
+          label: t("dialog.copyPath"),
           onClick: async () => {
             try {
               await call("app.clipboard", { text: path });
-              toast("Ruta copiada.", "success");
+              toast(t("dialog.pathCopied"), "success");
             } catch (error) {
               toast(error.message, "error");
             }
           }
         },
         {
-          label: "Abrir",
+          label: t("dialog.open"),
           onClick: async () => {
             try {
               await call("app.open", { path });
@@ -965,7 +966,7 @@ export async function properties(target) {
             }
           }
         },
-        { label: "Cerrar", onClick: (close) => close() }
+        { label: t("dialog.close"), onClick: (close) => close() }
       ]
     });
 
@@ -986,30 +987,30 @@ export async function about() {
   const directories = app.addonDirectories || {};
 
   showModal({
-    title: "Acerca de UltraCommander",
+    title: t("dialog.aboutTitle"),
     widthClass: "",
     body: `
       <div class="about-hero">
         <div class="about-logo">UC</div>
         <div>
           <div class="about-name">UltraCommander</div>
-          <div class="about-version">Versión ${escapeHtml(info.version || "1.0.0")} · Licencia ${escapeHtml(info.license || "MIT")}</div>
+          <div class="about-version">${t("dialog.versionLicense", { version: escapeHtml(info.version || "1.0.0"), license: escapeHtml(info.license || "MIT") })}</div>
         </div>
       </div>
       <div class="props">
-        <dt>Copyright</dt><dd>${escapeHtml(info.copyright || "© 2026 Manuel Jhobanny Morillo Ordoñez")}</dd>
-        <dt>Framework</dt><dd>${escapeHtml(info.framework || "WebDesktop")} — ${escapeHtml(info.frameworkCopyright || "© 2026 Manuel Jhobanny Morillo Ordoñez (MIT)")}</dd>
-        <dt>Entorno</dt><dd>.NET ${escapeHtml(info.dotnet || "9")} · ${escapeHtml(info.webview || "WebView2")}</dd>
-        <dt>Equipo</dt><dd>${escapeHtml(info.user || "")}@${escapeHtml(info.machine || "")}</dd>
+        <dt>${t("dialog.copyright")}</dt><dd>${escapeHtml(info.copyright || "© 2026 Manuel Jhobanny Morillo Ordoñez")}</dd>
+        <dt>${t("dialog.framework")}</dt><dd>${escapeHtml(info.framework || "WebDesktop")} — ${escapeHtml(info.frameworkCopyright || "© 2026 Manuel Jhobanny Morillo Ordoñez (MIT)")}</dd>
+        <dt>${t("dialog.environment")}</dt><dd>.NET ${escapeHtml(info.dotnet || "9")} · ${escapeHtml(info.webview || "WebView2")}</dd>
+        <dt>${t("dialog.team")}</dt><dd>${escapeHtml(info.user || "")}@${escapeHtml(info.machine || "")}</dd>
       </div>
       ${directories.builtin
         ? `<div class="addon-dirs"><span class="addon-dir">Addons: ${escapeHtml(directories.builtin)}</span></div>`
         : ""}
       <div class="about-license">
-        <button class="btn" type="button" id="about-license-button">Ver licencia MIT</button>
-        <button class="btn" type="button" id="about-addons-button">Carpeta de addons</button>
+        <button class="btn" type="button" id="about-license-button">${t("dialog.viewMitLicense")}</button>
+        <button class="btn" type="button" id="about-addons-button">${t("dialog.addonsFolder")}</button>
       </div>`,
-    actions: [{ label: "Cerrar", onClick: (close) => close() }],
+    actions: [{ label: t("dialog.close"), onClick: (close) => close() }],
     onOpen: (entry) => {
       entry.bodyEl.querySelector("#about-license-button").addEventListener("click", () => {
         showText("Licencia MIT", MIT_TEXT, {
@@ -1047,21 +1048,21 @@ export function searchDialog(defaultRoot) {
     };
 
     dialog = showModal({
-      title: "Buscar archivos",
-      subtitle: "Búsqueda por máscara en la carpeta y sus subcarpetas",
+      title: t("dialog.searchFiles"),
+      subtitle: t("dialog.searchSubtitle"),
       widthClass: "xwide",
       body: `
         <div class="search-body">
           <div class="search-controls">
             <div class="field" style="flex:2 1 280px">
-              <label>Buscar en</label>
+              <label>${t("dialog.searchIn")}</label>
               <div class="row-inline">
                 <input class="input" id="search-root" spellcheck="false" value="${escapeHtml(defaultRoot)}">
                 <button class="btn" type="button" id="search-browse">Elegir…</button>
               </div>
             </div>
             <div class="field" style="flex:1 1 160px">
-              <label>Máscara</label>
+              <label>${t("dialog.mask")}</label>
               <input class="input" id="search-pattern" spellcheck="false" value="*">
             </div>
             <label class="check" style="margin-bottom:9px">
@@ -1072,10 +1073,10 @@ export function searchDialog(defaultRoot) {
           </div>
           <div class="search-status" id="search-status"></div>
           <div class="search-results" id="search-results">
-            <div class="empty-note">Introduce una máscara y pulsa Buscar.</div>
+            <div class="empty-note">${t("dialog.enterMaskAndSearch")}</div>
           </div>
         </div>`,
-      actions: [{ label: "Cerrar", onClick: (close) => close() }],
+      actions: [{ label: t("dialog.close"), onClick: (close) => close() }],
       onOpen: (entry) => {
         const rootInput = entry.bodyEl.querySelector("#search-root");
         const patternInput = entry.bodyEl.querySelector("#search-pattern");
@@ -1088,7 +1089,7 @@ export function searchDialog(defaultRoot) {
         const renderResults = () => {
           resultsEl.innerHTML = "";
           if (results.length === 0) {
-            resultsEl.innerHTML = '<div class="empty-note">Sin resultados.</div>';
+            resultsEl.innerHTML = `<div class="empty-note">${t("dialog.noResults")}</div>`;
             return;
           }
 
@@ -1123,15 +1124,15 @@ export function searchDialog(defaultRoot) {
 
           const root = rootInput.value.trim();
           if (!root) {
-            toast("Indica una carpeta donde buscar.", "error");
+            toast(t("dialog.enterSearchFolder"), "error");
             return;
           }
 
           searching = true;
           runButton.disabled = true;
           stopButton.disabled = false;
-          statusEl.textContent = "Buscando…";
-          resultsEl.innerHTML = '<div class="empty-note">Buscando, esto puede tardar…</div>';
+          statusEl.textContent = t("dialog.searching");
+          resultsEl.innerHTML = `<div class="empty-note">${t("dialog.searchingMayTake")}</div>`;
 
           try {
             const response = await call("fs.search", {
@@ -1145,7 +1146,7 @@ export function searchDialog(defaultRoot) {
             renderResults();
 
             const parts = [`${results.length} resultado(s)`, `${response.elapsedMs} ms`];
-            if (response.truncated) parts.push("límite alcanzado");
+            if (response.truncated) parts.push(t("dialog.limitReached"));
             if (response.canceled) parts.push("cancelado");
             statusEl.textContent = parts.join(" · ");
           } catch (error) {
@@ -1225,7 +1226,7 @@ function createProgressCard() {
       <span class="progress-label">Operación</span>
       <span class="spacer"></span>
       <span class="progress-pct">0%</span>
-      <button class="progress-cancel" type="button">Cancelar</button>
+      <button class="progress-cancel" type="button">${t("dialog.cancel")}</button>
     </div>
     <div class="progress-file"></div>
     <div class="progress-track"><div class="progress-fill"></div></div>
@@ -1233,7 +1234,7 @@ function createProgressCard() {
 
   card.querySelector(".progress-cancel").addEventListener("click", async (event) => {
     event.currentTarget.disabled = true;
-    event.currentTarget.textContent = "Cancelando…";
+    event.currentTarget.textContent = t("dialog.cancelling");
     try {
       await call("op.cancel", {});
     } catch {
@@ -1272,12 +1273,12 @@ export function updateProgress(payload) {
 
   label.textContent =
     payload.phase === "error"
-      ? "Error"
+      ? t("dialog.error")
       : payload.phase === "canceled"
-        ? "Cancelado"
+        ? t("dialog.cancelled")
         : payload.phase === "done"
-          ? "Completado"
-          : OPERATION_LABELS[payload.operation] || "Operación";
+          ? t("dialog.completed")
+          : OPERATION_LABELS[payload.operation] || t("dialog.operation");
 
   percentEl.textContent = `${Math.round(finished && payload.phase === "done" ? 100 : percent)}%`;
   fill.style.width = `${finished && payload.phase === "done" ? 100 : percent}%`;

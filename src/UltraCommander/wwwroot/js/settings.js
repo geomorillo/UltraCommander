@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Manuel Jhobanny Morillo Ordoñez. Licencia MIT.
 
 import { app, settings } from "./state.js";
+import { t } from "./i18n.js";
 import { currentTab, render } from "./pane.js";
 import { showModal, toast } from "./dialogs.js";
 import { escapeHtml } from "./format.js";
@@ -19,6 +20,7 @@ export function loadSettings() {
       if (typeof saved[key] === "boolean") settings[key] = saved[key];
     }
     if (saved.theme === "light" || saved.theme === "dark") settings.theme = saved.theme;
+    if (typeof saved.language === "string") settings.language = saved.language;
     if (Array.isArray(saved.favorites)) {
       settings.favorites = saved.favorites.filter((path) => typeof path === "string" && path.trim());
     }
@@ -39,6 +41,7 @@ export function saveSettings() {
       showHidden: settings.showHidden,
       confirmDelete: settings.confirmDelete,
       theme: settings.theme,
+      language: settings.language,
       favorites: settings.favorites
     })
   );
@@ -64,14 +67,14 @@ export function openSettings() {
   const favoriteRow = (path) => `
     <div class="fav-row">
       <span class="fav-path" title="${escapeHtml(path)}">${escapeHtml(path)}</span>
-      <button class="fav-remove" type="button" data-remove="${escapeHtml(path)}" title="Quitar de favoritos">×</button>
+      <button class="fav-remove" type="button" data-remove="${escapeHtml(path)}" title="${t("settings.removeFavorite")}">×</button>
     </div>`;
 
   const renderFavorites = (bodyEl) => {
     const list = bodyEl.querySelector("#settings-favorites");
     list.innerHTML = favorites.length
       ? favorites.map(favoriteRow).join("")
-      : '<div class="empty-note">Sin rutas favoritas.</div>';
+      : `<div class="empty-note">${t("settings.noFavorites")}</div>`;
 
     list.querySelectorAll("[data-remove]").forEach((button) => {
       button.addEventListener("click", () => {
@@ -82,78 +85,93 @@ export function openSettings() {
   };
 
   const dialog = showModal({
-    title: "Configuración",
+    title: t("settings.title"),
     widthClass: "wide",
     body: `
       <div class="settings-grid">
         <div class="settings-section">
-          <div class="settings-heading">Rutas de inicio</div>
+          <div class="settings-heading">${t("settings.startPaths")}</div>
           <div class="field">
-            <label>Panel izquierdo</label>
+            <label>${t("settings.startLeft")}</label>
             <div class="row-inline">
               <input class="input" id="set-start-left" spellcheck="false"
-                value="${escapeHtml(settings.startLeft)}" placeholder="${escapeHtml(app.home || "Carpeta personal")}">
-              <button class="btn" type="button" data-use="left">Actual</button>
+                value="${escapeHtml(settings.startLeft)}" placeholder="${escapeHtml(app.home || t("settings.personalFolder"))}">
+              <button class="btn" type="button" data-use="left">${t("settings.useCurrent")}</button>
             </div>
           </div>
           <div class="field">
-            <label>Panel derecho</label>
+            <label>${t("settings.startRight")}</label>
             <div class="row-inline">
               <input class="input" id="set-start-right" spellcheck="false"
-                value="${escapeHtml(settings.startRight)}" placeholder="${escapeHtml(app.home || "Carpeta personal")}">
-              <button class="btn" type="button" data-use="right">Actual</button>
+                value="${escapeHtml(settings.startRight)}" placeholder="${escapeHtml(app.home || t("settings.personalFolder"))}">
+              <button class="btn" type="button" data-use="right">${t("settings.useCurrent")}</button>
             </div>
           </div>
           <label class="check"><input type="checkbox" id="set-restore" ${settings.restoreSession ? "checked" : ""}>
-            Restaurar la última sesión al iniciar</label>
-          <div class="hint">Las rutas de inicio se usan cuando no se restaura la sesión.</div>
+            ${t("settings.restoreSession")}</label>
+          <div class="hint">${t("settings.startHint")}</div>
         </div>
 
         <div class="settings-section">
-          <div class="settings-heading">Rutas favoritas</div>
+          <div class="settings-heading">${t("settings.favorites")}</div>
           <div class="fav-list" id="settings-favorites"></div>
           <div class="row-inline">
-            <input class="input" id="set-favorite" spellcheck="false" placeholder="Ruta para añadir">
-            <button class="btn" type="button" id="set-add-favorite">Añadir</button>
+            <input class="input" id="set-favorite" spellcheck="false" placeholder="${t("settings.addFavoritePlaceholder")}">
+            <button class="btn" type="button" id="set-add-favorite">${t("settings.add")}</button>
           </div>
           <div class="row-inline">
-            <button class="btn btn-ghost" type="button" data-add-pane="left">Añadir panel izquierdo</button>
-            <button class="btn btn-ghost" type="button" data-add-pane="right">Añadir panel derecho</button>
+            <button class="btn btn-ghost" type="button" data-add-pane="left">${t("settings.addLeftPanel")}</button>
+            <button class="btn btn-ghost" type="button" data-add-pane="right">${t("settings.addRightPanel")}</button>
           </div>
         </div>
 
         <div class="settings-section">
-          <div class="settings-heading">Vista y comportamiento</div>
+          <div class="settings-heading">${t("settings.viewBehavior")}</div>
           <div class="field">
-            <label for="set-theme">Tema</label>
+            <label for="set-language">${t("settings.language")}</label>
+            <select class="input" id="set-language">
+              <option value="es" ${settings.language === "es" ? "selected" : ""}>Español</option>
+              <option value="en" ${settings.language === "en" ? "selected" : ""}>English</option>
+              <option value="de" ${settings.language === "de" ? "selected" : ""}>Deutsch</option>
+              <option value="nl" ${settings.language === "nl" ? "selected" : ""}>Nederlands</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="set-theme">${t("settings.theme")}</label>
             <select class="input" id="set-theme">
-              <option value="light" ${settings.theme === "light" ? "selected" : ""}>Claro</option>
-              <option value="dark" ${settings.theme === "dark" ? "selected" : ""}>Oscuro</option>
+              <option value="light" ${settings.theme === "light" ? "selected" : ""}>${t("theme.light")}</option>
+              <option value="dark" ${settings.theme === "dark" ? "selected" : ""}>${t("theme.dark")}</option>
             </select>
           </div>
           <label class="check"><input type="checkbox" id="set-hidden" ${settings.showHidden ? "checked" : ""}>
-            Mostrar archivos ocultos y del sistema</label>
+            ${t("settings.showHidden")}</label>
           <label class="check"><input type="checkbox" id="set-confirm-delete" ${settings.confirmDelete ? "checked" : ""}>
-            Pedir confirmación al eliminar</label>
+            ${t("settings.confirmDelete")}</label>
         </div>
       </div>`,
     actions: [
-      { label: "Cancelar", onClick: (close) => close() },
+      { label: t("settings.cancel"), onClick: (close) => close() },
       {
-        label: "Guardar",
+        label: t("settings.save"),
         kind: "primary",
         onClick: (close) => {
+          const previousLanguage = settings.language;
           settings.startLeft = dialog.bodyEl.querySelector("#set-start-left").value.trim();
           settings.startRight = dialog.bodyEl.querySelector("#set-start-right").value.trim();
           settings.restoreSession = dialog.bodyEl.querySelector("#set-restore").checked;
           settings.showHidden = dialog.bodyEl.querySelector("#set-hidden").checked;
           settings.confirmDelete = dialog.bodyEl.querySelector("#set-confirm-delete").checked;
           settings.theme = dialog.bodyEl.querySelector("#set-theme").value;
+          settings.language = dialog.bodyEl.querySelector("#set-language").value;
           settings.favorites = [...favorites];
           saveSettings();
           applySettings();
           close();
-          toast("Configuración guardada.", "success");
+          if (settings.language !== previousLanguage) {
+            window.location.reload();
+            return;
+          }
+          toast(t("settings.saved"), "success");
         }
       }
     ],

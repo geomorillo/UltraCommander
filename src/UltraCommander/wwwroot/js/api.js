@@ -1,6 +1,8 @@
 // UltraCommander — puente con WebDesktop.
 // Copyright (c) 2026 Manuel Jhobanny Morillo Ordoñez. Licencia MIT.
 
+import { t } from "./i18n.js";
+
 const progressListeners = new Set();
 
 /**
@@ -9,7 +11,7 @@ const progressListeners = new Set();
  */
 export async function call(method, args = {}) {
   if (!window.WebDesktop || typeof window.WebDesktop.invoke !== "function") {
-    throw new Error("El puente de WebDesktop no está disponible.");
+    throw new Error(t("api.bridgeUnavailable"));
   }
 
   const raw = await window.WebDesktop.invoke(method, args);
@@ -22,7 +24,7 @@ export async function call(method, args = {}) {
   }
 
   if (data && data.ok === false) {
-    throw new Error(data.error || "La operación ha fallado.");
+    throw new Error(data.error || t("api.operationFailed"));
   }
 
   return data ?? {};

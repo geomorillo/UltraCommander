@@ -4,6 +4,7 @@
 import { call } from "./api.js";
 import { activePane, app } from "./state.js";
 import { escapeHtml } from "./format.js";
+import { t } from "./i18n.js";
 import { currentTab, selectedEntries, focusedEntry, refresh } from "./pane.js";
 import {
   confirmAction,
@@ -62,7 +63,7 @@ function createAddonApi(addon) {
     call,
     toast: (message, kind = "info") => toast(message, kind),
     prompt: (title, label, value = "") =>
-      promptDialog({ title, label, value, confirmLabel: "Aceptar" }),
+      promptDialog({ title, label, value, confirmLabel: t("dialog.accept") }),
     confirm: (message, title = addon.name) => confirmAction({ title, message }),
     message: (text, title = addon.name) => nativeMessage(text, title),
     showText: (title, text) => showText(title, text, { subtitle: addon.name }),
@@ -100,7 +101,7 @@ export async function loadAddons() {
       // Se ejecuta como módulo ES aislado; solo expone lo que devuelve activate().
       const module = await import(url);
       if (typeof module.activate !== "function") {
-        throw new Error("El addon no exporta una función «activate».");
+        throw new Error(t("addon.noActivate"));
       }
 
       const handlers = await module.activate(createAddonApi(addon));
@@ -181,14 +182,14 @@ function addonCardHtml(addon) {
       <div class="addon-head">
         <span class="addon-name">${escapeHtml(addon.name)}</span>
         <span class="addon-version">v${escapeHtml(addon.version || "1.0")}</span>
-        <span class="addon-badge ${addon.source === "builtin" ? "builtin" : ""}">${addon.source === "builtin" ? "incluido" : "usuario"}</span>
+        <span class="addon-badge ${addon.source === "builtin" ? "builtin" : ""}">${addon.source === "builtin" ? t("addon.included") : t("addon.user")}</span>
       </div>
       ${addon.description ? `<div class="addon-desc">${escapeHtml(addon.description)}</div>` : ""}
-      <div class="addon-meta">${escapeHtml(addon.author || "Autor desconocido")} · ${escapeHtml(addon.directory || "")}</div>
+      <div class="addon-meta">${escapeHtml(addon.author || t("addon.unknownAuthor"))} · ${escapeHtml(addon.directory || "")}</div>
       ${problem ? `<div class="addon-error">${escapeHtml(problem)}</div>` : ""}
       <div class="addon-actions">
         ${buttons}
-        <button class="btn btn-ghost" type="button" data-addon-folder="${escapeHtml(addon.id)}">Abrir carpeta</button>
+        <button class="btn btn-ghost" type="button" data-addon-folder="${escapeHtml(addon.id)}">${t("addon.openFolder")}</button>
       </div>
     </div>`;
 }
@@ -198,14 +199,14 @@ export function openAddonManager() {
 
   const cards =
     app.addons.map(addonCardHtml).join("") ||
-    '<div class="empty-note">No hay addons instalados. Copia una carpeta con «addon.json» y «addon.js» en la carpeta de usuario.</div>';
+    `<div class="empty-note">${t("addon.empty")}</div>`;
 
   showModal({
-    title: "Addons",
+    title: t("addon.title"),
     subtitle: `${app.addons.length} addon(s) · API ${app.addonApiVersion}`,
     widthClass: "wide",
     body: `
-      <p class="dialog-message">Los addons son módulos JavaScript que usan el puente de WebDesktop y la API de UltraCommander.</p>
+      <p class="dialog-message">${t("addon.descriptionText")}</p>
       <div class="addon-dirs">
         ${directories.user ? `<span class="addon-dir">Usuario: ${escapeHtml(directories.user)}</span>` : ""}
         ${directories.builtin ? `<span class="addon-dir">Incluidos: ${escapeHtml(directories.builtin)}</span>` : ""}
@@ -213,7 +214,7 @@ export function openAddonManager() {
       <div class="addon-list">${cards}</div>`,
     actions: [
       {
-        label: "Abrir carpeta de usuario",
+        label: t("addon.openUserFolder"),
         onClick: async () => {
           try {
             await call("addons.openFolder", { scope: "user" });
@@ -223,15 +224,15 @@ export function openAddonManager() {
         }
       },
       {
-        label: "Recargar",
+        label: t("addon.reload"),
         kind: "primary",
         onClick: async (close) => {
           await loadAddons();
           close();
-          toast("Addons recargados.", "success");
+          toast(t("addon.reloaded"), "success");
         }
       },
-      { label: "Cerrar", onClick: (close) => close() }
+      { label: t("dialog.close"), onClick: (close) => close() }
     ],
     onOpen: (entry) => {
       entry.bodyEl.querySelectorAll("[data-addon-run]").forEach((button) => {

@@ -28,6 +28,7 @@ import { anyModalOpen, toast } from "./dialogs.js";
 import { closeMenu, isMenuOpen } from "./menu.js";
 import { loadAddons } from "./addons.js";
 import { applyTheme, loadSettings } from "./settings.js";
+import { applyI18n, loadLanguage, t } from "./i18n.js";
 
 const FUNCTION_KEYS = {
   F2: "refresh",
@@ -283,13 +284,15 @@ function switchPane() {
 async function boot() {
   loadSettings();
   applyTheme();
+  await loadLanguage(settings.language);
+  applyI18n();
   const saved = loadSavedState();
 
   let specials = {};
   try {
     specials = await call("fs.specials");
   } catch (error) {
-    toast(`No se pudieron leer las carpetas especiales: ${error.message}`, "error");
+    toast(`${t("main.specialsError")}: ${error.message}`, "error");
   }
   app.home = specials.home || "";
 
