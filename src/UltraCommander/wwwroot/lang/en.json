@@ -267,5 +267,6 @@
   "addon.quickTools.vscodeTitle": "Open the active folder in Visual Studio Code",
   "addon.quickTools.pathsCopied": "{count} path(s) copied to the clipboard.",
   "addon.quickTools.openingVscode": "Opening VS Code…",
-  "app.documentTitle": "UltraCommander — dual-pane file manager on WebDesktop."
+  "app.documentTitle": "UltraCommander — dual-pane file manager on WebDesktop.",
+  "app.windowTitle": "UltraCommander 1.0 — Dual-pane file manager"
 }

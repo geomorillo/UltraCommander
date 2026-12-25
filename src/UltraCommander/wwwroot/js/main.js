@@ -287,6 +287,7 @@ async function boot() {
   await loadLanguage(settings.language);
   applyI18n();
   document.title = t("app.documentTitle");
+  try { await call("app.setTitle", { title: t("app.windowTitle") }); } catch {}
   const saved = loadSavedState();
 
   let specials = {};

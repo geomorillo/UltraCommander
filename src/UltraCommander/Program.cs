@@ -9,7 +9,7 @@ namespace UltraCommander;
 
 internal static class Program
 {
-    private const string AppTitle = "UltraCommander 1.0 — Gestor de archivos de doble panel";
+    private const string AppTitle = "UltraCommander 1.0";
 
     [STAThread]
     private static void Main()
@@ -72,6 +72,7 @@ internal static class Program
             });
 
             window.Externo.RegisterHandler("app.info", json => Task.FromResult(appService.Info(json)));
+            window.Externo.RegisterHandler("app.setTitle", json => Task.FromResult(appService.SetTitle(json)));
             window.Externo.RegisterHandler("app.open", json => Task.FromResult(appService.Open(json)));
             window.Externo.RegisterHandler("app.reveal", json => Task.FromResult(appService.Reveal(json)));
             window.Externo.RegisterHandler("app.clipboard", json => Task.FromResult(appService.Clipboard(json)));

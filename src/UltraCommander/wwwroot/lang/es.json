@@ -267,5 +267,6 @@
   "addon.quickTools.vscodeTitle": "Abrir la carpeta activa en Visual Studio Code",
   "addon.quickTools.pathsCopied": "{count} ruta(s) copiada(s) al portapapeles.",
   "addon.quickTools.openingVscode": "Abriendo VS Code…",
-  "app.documentTitle": "UltraCommander — gestor de archivos de doble panel sobre WebDesktop."
+  "app.documentTitle": "UltraCommander — gestor de archivos de doble panel sobre WebDesktop.",
+  "app.windowTitle": "UltraCommander 1.0 — Gestor de archivos de doble panel"
 }

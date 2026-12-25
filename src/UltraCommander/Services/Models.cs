@@ -62,6 +62,11 @@ public sealed class TextFileRequest
     public string Content { get; set; } = "";
 }
 
+public sealed class TitleRequest
+{
+    public string Title { get; set; } = "";
+}
+
 public sealed class SearchRequest
 {
     public string Root { get; set; } = "";

@@ -15,6 +15,16 @@ public sealed class AppService
         _window = window;
     }
 
+    public string SetTitle(string json)
+    {
+        var request = JsonUtil.Parse<TitleRequest>(json);
+        if (request == null || string.IsNullOrWhiteSpace(request.Title))
+            return Error("Título vacío.");
+
+        _window.Text = request.Title;
+        return JsonUtil.Serialize(new { ok = true });
+    }
+
     public string Info(string _)
     {
         return JsonUtil.Serialize(new
