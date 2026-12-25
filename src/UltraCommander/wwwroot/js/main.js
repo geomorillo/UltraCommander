@@ -18,7 +18,12 @@ import {
   save,
   selectAll
 } from "./pane.js";
-import { runAction } from "./actions.js";
+import {
+  externalDragLeave,
+  externalDragOver,
+  externalDropDone,
+  runAction
+} from "./actions.js";
 import { anyModalOpen, toast } from "./dialogs.js";
 import { closeMenu, isMenuOpen } from "./menu.js";
 import { loadAddons } from "./addons.js";
@@ -324,5 +329,9 @@ async function boot() {
   focusRows(left);
   await loadAddons();
 }
+
+window.ucExternalDragOver = externalDragOver;
+window.ucExternalDragLeave = externalDragLeave;
+window.ucExternalDropDone = externalDropDone;
 
 boot();

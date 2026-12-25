@@ -3,7 +3,7 @@
 
 import { call } from "./api.js";
 import { basename, dirname, joinPath, pluralize } from "./format.js";
-import { activePane, otherPane, settings } from "./state.js";
+import { activePane, app, otherPane, settings } from "./state.js";
 import { openMenu, menuItem, menuSeparator } from "./menu.js";
 import {
   addTab,
@@ -498,6 +498,63 @@ function reportResult(result, fallback) {
   } else {
     toast(message, "success");
   }
+}
+
+/* ------------------------------------------------------------------ Arrastre externo */
+
+function clearExternalDropHover() {
+  for (const element of document.querySelectorAll(".rows.drop-active")) {
+    element.classList.remove("drop-active");
+  }
+  for (const element of document.querySelectorAll(".row.drop-hover")) {
+    element.classList.remove("drop-hover");
+  }
+}
+
+// Devuelve la carpeta del panel que está debajo del puntero y resalta el destino.
+export function externalDragOver(clientX, clientY) {
+  const ratio = window.devicePixelRatio || 1;
+  const x = clientX / ratio;
+  const y = clientY / ratio;
+  clearExternalDropHover();
+
+  const element = document.elementFromPoint(x, y);
+  const paneEl = element instanceof Element ? element.closest(".pane") : null;
+  if (!paneEl) return null;
+
+  const pane = app.panes[paneEl.dataset.side];
+  const tab = pane && currentTab(pane);
+  if (!tab || !tab.path) return null;
+
+  pane.rowsEl.classList.add("drop-active");
+  let target = tab.path;
+
+  const row = element.closest(".row");
+  if (row) {
+    const item = tab._items[Number(row.dataset.index)];
+    if (item && !item.isUp && item.isDirectory) {
+      target = item.fullPath;
+      row.classList.add("drop-hover");
+    }
+  }
+
+  return { path: target, side: pane.side };
+}
+
+export function externalDragLeave() {
+  clearExternalDropHover();
+}
+
+export async function externalDropDone(result) {
+  clearExternalDropHover();
+
+  if (!result || result.ok === false) {
+    toast(result?.error || "No se pudo copiar el elemento.", "error");
+    return;
+  }
+
+  await refreshBoth();
+  reportResult(result, "Copiado");
 }
 
 /* ------------------------------------------------------------------ Menús contextuales */

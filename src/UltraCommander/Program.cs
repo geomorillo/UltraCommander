@@ -91,6 +91,11 @@ internal static class Program
 
             window.SetAssetFolder(webRoot);
             await window.NavigateToAsset("index.html");
+
+            // El WebView2 no debe abrir archivos soltados; los paneles los reciben de forma nativa.
+            window.AllowExternalDrop = false;
+            var externalDrop = new ExternalDropService(window, operations);
+            window.FormClosing += (_, _) => externalDrop.Dispose();
         };
 
         Application.Run(window);

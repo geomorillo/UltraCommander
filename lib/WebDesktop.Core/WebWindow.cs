@@ -86,6 +86,27 @@ namespace WebDesktop.Core
         /// son invocables desde JavaScript mediante <c>chrome.webview.postMessage</c>.
         /// </summary>
         public ExternalInvoker Externo { get; } = new ExternalInvoker();
+
+        /// <summary>
+        /// Activa o desactiva el arrastre externo (archivos, enlaces) hacia el WebView2.
+        /// Si se desactiva, la aplicación puede registrar su propio destino OLE.
+        /// </summary>
+        [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+        public bool AllowExternalDrop
+        {
+            get => webView.AllowExternalDrop;
+            set
+            {
+                if (webView.CoreWebView2 != null)
+                    webView.AllowExternalDrop = value;
+            }
+        }
+
+        /// <summary>
+        /// HWND del control WebView2. Sirve para registrar destinos OLE propios sobre sus ventanas hijas.
+        /// </summary>
+        [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+        public IntPtr WebViewHandle => webView.IsHandleCreated ? webView.Handle : IntPtr.Zero;
         /// <summary>
         /// Crea una nueva ventana WebDesktop con configuración predeterminada.
         /// </summary>
@@ -588,6 +609,18 @@ namespace WebDesktop.Core
             {
                 await webView.CoreWebView2.ExecuteScriptAsync(script);
             }
+        }
+
+        /// <summary>
+        /// Ejecuta un script JavaScript y devuelve el resultado serializado en JSON.
+        /// </summary>
+        /// <param name="script">Código JavaScript a ejecutar.</param>
+        public virtual async Task<string> EvaluateScriptAsync(string script)
+        {
+            if (webView.CoreWebView2 == null)
+                return "null";
+
+            return await webView.CoreWebView2.ExecuteScriptAsync(script);
         }
 
         private string? _assetFolder;
