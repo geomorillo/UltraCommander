@@ -222,7 +222,12 @@ function wireDrag(pane) {
     if (!row || row.classList.contains("up")) return;
 
     const tab = currentTab(pane);
-    if (!tab.selection.has(row.dataset.key)) {
+    if (
+      !event.shiftKey &&
+      !event.ctrlKey &&
+      !event.metaKey &&
+      !tab.selection.has(row.dataset.key)
+    ) {
       selectIndex(pane, Number(row.dataset.index), "single");
     }
 
